@@ -1,0 +1,21 @@
+/* Gaps */
+
+.page { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 24px 30vh 40px; }
+.page:focus { outline: none; }
+.gaps > * { max-width: 46rem; }
+.gaps .check { margin-top: 28px; display: flex; align-items: center; gap: 8px; font-weight: 400; cursor: pointer; }
+.gaps .check input { flex: none; width: 18px; height: 18px; accent-color: var(--pen); }
+.gaps h2 { margin: 24px 0 4px; font-size: 1.1875rem; font-weight: 750; }
+.gaps section:first-child h2 { margin-top: 8px; }
+.gaps li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.gaps .what { flex: 1; min-width: 0; padding-right: 8px; overflow-wrap: anywhere; }
+.gaps .what .hint { font-size: 0.9375rem; }
+.gaps .open-gap { display: block; padding: 0; text-align: left; overflow-wrap: anywhere; }
+.gaps .open-gap:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
+.gaps form { flex-basis: 100%; padding: 8px 0 6px; }
+.gaps textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--edge); border-radius: 4px; background: var(--paper); color: inherit; font: inherit; font-weight: 400; resize: vertical; }
+.gaps .fix { color: var(--pen); font-weight: 650; }
+.gaps li button { flex: none; }
+.gaps .all-clear { margin-top: 24px; font-size: 1.125rem; }
+.gaps details { margin-top: 32px; }
+.gaps summary { padding: 6px 0; cursor: pointer; color: var(--soft); }

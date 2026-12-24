@@ -1,0 +1,138 @@
+/* Touch, tablets and phones. Comes after everything it adjusts. */
+
+.touch-only, .backdrop { display: none; }
+@media (hover: none) { .touch-only { display: block; } }
+
+/* Fingers need bigger targets than a mouse, on tablets as well as phones. */
+@media (hover: none) {
+  .sidebar button, .tools button, .menu summary, .menu > div button, .modes button, .back, .bar button, .gaps li > button, .gaps form button,
+  .choices button, .show-rest, .overview .print, .overview .see-gaps, .dialog-actions button, .arrange-tools button, .table-tools button,
+  .map-tools > input, .map-tools select, .search input, .concept, .zoom button, .standings button, .legend label, .concept-card button,
+  .details .close, .details .source, .details .evidence, .details .same, .tree .branch, .instead,
+  .round-top button, .card .source, .practice-setup :is(button, select, summary) { min-height: 44px; }
+  .practice-setup summary { align-content: center; }
+  .sidebar button, .menu summary { align-content: center; }
+  .arrange-list .steps button { min-width: 44px; min-height: 44px; }
+}
+
+/* Beside the sidebar there is no room for the map and its details side by side. */
+@media (max-width: 1000px) {
+  .map-body { flex-direction: column; }
+  .details { width: auto; max-height: 52%; border-left: 0; border-top: 2px solid var(--ink); padding-inline: 18px; }
+  .with-details .alone, .with-details .legend, .with-details .zoom { display: none; }
+}
+
+@media (max-width: 760px) {
+  .app {
+    position: fixed; inset-inline: 0; top: var(--view-top, 0); height: var(--view-height, 100dvh);
+    grid-template-columns: minmax(0, 1fr); padding-top: env(safe-area-inset-top);
+  }
+  .sidebar { display: none; }
+  .list-shown .sidebar {
+    display: flex; position: fixed; z-index: 11; inset: 0 auto 0 0; width: min(320px, 85vw);
+    padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  .list-shown .backdrop { display: block; position: fixed; z-index: 10; inset: 0; border-radius: 0; background: var(--veil); }
+  .sidebar button, .menu > div button { min-height: 44px; align-content: center; }
+  .sidebar .lecture { align-items: center; }
+  .settings .change { min-height: 44px; }
+  .settings li { padding: 8px 0; }
+  .settings ul { margin: 4px 0 12px; }
+  .list-toggle, .menu summary { min-height: 44px; align-content: center; }
+  .list-toggle { display: block; color: var(--pen); font-weight: 600; margin-left: -10px; }
+  .app header { padding: 4px 8px 4px 18px; gap: 8px; }
+  .bar { margin-inline: 18px; }
+  .bar button { min-height: 44px; }
+
+  /* Tools sit within thumb reach, just above the keyboard. */
+  .tools-place { order: 1; padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); background: var(--desk); }
+  .tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 0 12px; }
+  .tools button { flex: none; min-height: 44px; }
+  .cm-editor .cm-content, .reading { padding-inline: 22px; }
+  .page { padding-inline: 22px; }
+  .gaps li { flex-wrap: wrap; }
+  .gaps .what { flex-basis: 100%; padding: 0; }
+  .gaps li button { min-height: 44px; }
+  .gaps li > button { padding-left: 0; margin-right: 12px; }
+  .gaps .open-gap { min-height: 0 !important; padding-block: 9px 4px; }
+  .app header.whole .status.saved { display: none; }
+  .overview dd, .overview .points > li { padding-right: 4.5rem; }
+  .overview .mixed .points > li { padding-right: 0; }
+  .overview .mixed .actions { position: static; margin-left: -6px; }
+  .overview .source { min-height: 36px; }
+  .choices button { min-height: 44px; }
+  .show-rest { min-height: 44px; }
+  .overview .print, .overview .see-gaps { min-height: 44px; }
+  .arrange-tools { padding-inline: 18px; }
+  .arrange-tools button { min-height: 44px; }
+  .arrange-list { padding-inline: 8px; }
+  .arrange-list li { min-height: 48px; }
+  .arrange-list .grip { width: 44px; padding: 13px 15px; }
+  .arrange-list .steps button { min-width: 44px; min-height: 44px; }
+  .search input, .map-tools > input, .map-tools select { min-height: 44px; }
+  .map-tools { padding: 4px 12px 8px; gap: 8px; }
+  .map-tools > input, .map-tools select { flex: 1 1 8rem; width: auto; min-width: 0; }
+  .map-tools .modes { flex-basis: 100%; }
+  .map-tools .modes button { flex: 1; }
+  .details .same, .instead { min-height: 44px; }
+  .details .close, .details .source, .details .evidence, .concept { min-height: 44px; }
+  .zoom button { min-width: 44px; min-height: 44px; }
+  .alone { padding-inline: 18px; max-height: 30%; }
+  .legend label, .standings button { min-height: 44px; }
+  .standings { padding: 0 12px 6px; gap: 0 2px; }
+  .standings button { padding-inline: 6px; gap: 5px; }
+  .swatch { width: 16px; }
+  p.standings { padding-left: 18px; }
+  .none-found, .nothing { padding-inline: 22px; }
+  .cm-editor .cm-panel.cm-search { padding: 8px 48px 8px 12px; }
+  .practice > * { padding-inline: 12px; }
+  .practice progress { width: calc(100% - 24px); }
+  .round-top { padding-block: 4px; }
+  .round-top p { padding-left: 6px; }
+  .round-top button, .practice-setup :is(button, select, summary), .card .source { min-height: 44px; }
+  /* The buttons stay in one place, within thumb reach. */
+  .card-space { flex: 1; padding-block: 12px; }
+  .grade { padding-block: 4px calc(12px + env(safe-area-inset-bottom)); }
+  .tree ul ul li { flex-wrap: wrap; gap: 0 10px; }
+  .tree ul ul li::before { height: 26px; }
+  .tree .brief { flex-basis: 100%; order: 1; }
+  .modes button { min-height: 40px; padding-inline: 10px; }
+  .back { min-height: 44px; margin: 0 8px; }
+  .in-course { display: block; font-size: 0.8125rem; font-weight: 400; line-height: 1.2; color: var(--soft); overflow: hidden; text-overflow: ellipsis; }
+  .menu summary { width: 44px; text-align: center; }
+  .menu summary span { display: none; }
+  .menu summary::before { content: '•••'; letter-spacing: 1px; color: var(--ink); }
+  .tools .later { order: 1; margin: 0 0 0 8px; }
+  .add-answer { min-height: 32px; }
+  .app header h1 { font-size: 1rem; line-height: 1.25; }
+  .status { font-size: 0.875rem; }
+  .cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li { padding-block: 11px; }
+  .cm-editor .cm-tooltip.cm-tooltip-autocomplete { max-width: calc(100vw - 16px); }
+  .concept-card { max-width: calc(100vw - 32px); }
+  .concept-card button { min-height: 44px; }
+
+  dialog { max-height: calc(var(--view-height, 100dvh) - 24px); overflow-y: auto; }
+  .dialog-actions button { min-height: 44px; }
+  dialog.table-editor {
+    position: fixed; inset: var(--view-top, 0) 0 auto; width: 100%; max-width: none; margin: 0; border: 0; border-radius: 0;
+    height: var(--view-height, 100dvh); max-height: none; padding-top: env(safe-area-inset-top);
+  }
+  .table-editor header { padding: 6px 12px 6px 18px; }
+  .table-editor .grid { padding-inline: 12px; }
+  .table-editor textarea { width: 8.5rem; }
+  .table-tools :is(.costs, .shape) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .table-tools button { flex: none; min-height: 44px; }
+  .markup .row { grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+  .markup .result-of { grid-column: 1 / -1; padding-left: 0; }
+}
+@media (max-width: 379px) {
+  /* The note's name matters more than hearing that all is well. */
+  .status.saved, .status.saving { display: none; }
+  .app header { gap: 4px; }
+  .app header .modes button { padding-inline: 8px; }
+  .round-top button { padding-inline: 6px; }
+  .zoom button[aria-label] { display: none; } /* pinching does this */
+}
+@media (max-width: 760px) and (max-height: 480px) {
+  .app header { padding-block: 0; }
+}

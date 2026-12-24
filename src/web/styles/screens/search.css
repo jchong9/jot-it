@@ -1,0 +1,15 @@
+/* Search */
+
+.search > * { max-width: 46rem; }
+.search input { width: 100%; font-size: 1.125rem; }
+.search > .hint { margin-top: 8px; }
+.search h2 { margin-top: 24px; font-size: 1.3125rem; }
+.search h3 { margin: 14px 0 2px; font-size: 1rem; font-weight: 600; color: var(--soft); }
+.result { display: grid; width: calc(100% + 12px); margin-left: -12px; padding: 7px 12px; border-left: 5px solid transparent; border-radius: 0 4px 4px 0; text-align: left; overflow-wrap: anywhere; }
+.result > .hint { font-size: 0.9375rem; }
+.result.is-key { border-color: #ffe22e; }
+.result.is-definition { border-color: #8fcbfa; }
+.result.is-question { border-color: #ff9fc3; }
+.result.is-heading { font-weight: 700; }
+.result.is-code > span:not(.hint) { font: 0.9375rem/1.5 ui-monospace, monospace; }
+mark { background: none; color: var(--pen); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }

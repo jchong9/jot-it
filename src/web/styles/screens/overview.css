@@ -1,0 +1,33 @@
+/* Overview */
+
+.overview > * { max-width: 48rem !important; }
+.overview-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px; }
+.overview .print, .overview .see-gaps { font-size: 1rem; color: var(--pen); font-weight: 600; padding-inline: 0; }
+.overview h2 { margin-top: 1.6em; }
+.overview h2 button { padding: 0; font: inherit; text-align: left; }
+.overview h2 button:hover { background: none; text-decoration: underline; text-underline-offset: 4px; }
+.overview h3 { margin-top: 0.9em; }
+.overview .points, .overview .left-over { margin-top: 0.3em; }
+.overview .points > li + li { margin-top: 0.35em; }
+.overview .points > li::marker { color: #d9c400; }
+.overview .points > li > div, .overview dd > div { min-width: 0; }
+.overview dd, .overview .points > li { position: relative; padding-right: 5.5rem; }
+.overview .mixed .points > li { padding-right: 13rem; }
+.overview .actions { position: absolute; top: 0; right: 0; display: flex; }
+.overview .source { padding: 2px 6px; color: var(--soft); font-size: 0.9375rem; white-space: nowrap; }
+.overview .points > .is-question::marker { color: #ff8db8; }
+.overview .points > .is-material::marker, .overview .points > .is-other::marker { color: var(--faint); }
+.overview .asked > p { display: inline; padding: 0.08em 0.2em; margin-left: -0.2em; border-radius: 0.15em; background: var(--pink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.overview .mixed .is-key > div > p:first-child { width: fit-content; padding-inline: 0.2em; margin-left: -0.2em; border-radius: 0.15em; background: var(--yellow); }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.choices button { border: 1px solid var(--edge); font-size: 1rem; padding: 4px 10px; }
+.choices [aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.choices [aria-pressed='true'] .number { color: light-dark(#cfd8e6, #3f4a6b); }
+.instead { padding: 2px 0; color: var(--pen); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.show-rest { display: block; padding-inline: 0; color: var(--pen); font-size: 1rem; font-weight: 600; }
+.overview .points > li, .overview .points > li > div { white-space: normal; }
+.overview dl { margin: 0.4em 0 0; }
+.overview dl > div { padding-block: 0.45em; }
+.overview dt { display: inline-block; padding: 0.05em 0.25em; background: var(--blue); border-radius: 0.15em; font-weight: 650; }
+.overview dd { margin: 0.15em 0 0; }
+.overview .hint { font-size: 1rem; }

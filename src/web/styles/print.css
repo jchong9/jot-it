@@ -1,0 +1,14 @@
+/* Printing */
+
+@media print {
+  :root, :root[data-look] { color-scheme: light; }
+  .sidebar, .app header, .bar, .back, .choices, .show-rest, .print, .actions, .see-gaps, .backdrop, .update, .bare-lecture { display: none !important; }
+  .app, .app main { display: block; position: static; height: auto; padding: 0; }
+  .page, .reading { overflow: visible; padding: 0; font-size: 11pt; }
+  .overview > * { max-width: none !important; }
+  .overview .points > li, .overview dd { padding-right: 0; break-inside: avoid; }
+  .overview dl > div, .diagram, table, pre { break-inside: avoid; }
+  h1, h2, h3, dt { break-after: avoid; }
+  .reading * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .reading pre, .reading .wide { overflow: visible; white-space: pre-wrap; }
+}

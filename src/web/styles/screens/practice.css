@@ -1,0 +1,52 @@
+/* Practice */
+
+.practice-setup > * { max-width: 40rem; }
+.practice-setup > * + * { margin-top: 24px; }
+.practice-setup h2 { margin-bottom: 6px; font-size: 1rem; font-weight: 600; }
+.practice-setup select { width: 100%; padding: 9px 10px; border: 1px solid var(--edge); border-radius: 4px; background: var(--paper); font: inherit; font-weight: 400; color: inherit; }
+.practice-setup .choices { margin-top: 0; }
+.practice-setup .modes { width: fit-content; }
+.practice-setup .primary { font-size: 1.125rem; padding: 10px 18px; }
+.practice-setup button:disabled { opacity: 0.45; cursor: default; }
+.practice-setup dl { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 14px 0 0; }
+.practice-setup dl > div { display: flex; gap: 8px; }
+.practice-setup dt { color: var(--soft); }
+.practice-setup dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.practice-setup .ready .hint { margin-top: 10px; }
+.practice-setup summary { padding: 6px 0; cursor: pointer; color: var(--soft); }
+.practice-setup details li button { padding-inline: 0; text-align: left; overflow-wrap: anywhere; }
+.practice-setup details li button:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
+.practice-setup .samples { display: grid; gap: 8px; margin-top: 12px; }
+.practice-setup .samples span { margin: 0; }
+.practice-setup .score { font-size: 1.75rem; font-weight: 750; letter-spacing: -0.012em; outline: none; }
+.missed-cards li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.missed-cards li > span { min-width: 0; }
+.missed-cards .source, .card .source { flex: none; padding-inline: 0; color: var(--pen); font-size: 0.9375rem; font-weight: 600; }
+.after { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.practice { display: flex; flex-direction: column; flex: 1; min-height: 0; background: var(--desk); border-top: 1px solid var(--line); }
+.practice > * { width: 100%; max-width: 44rem; margin-inline: auto; padding-inline: 24px; }
+.round-top { display: flex; align-items: center; gap: 4px; padding-block: 12px 6px; }
+.round-top p { flex: 1; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+.practice progress { display: block; appearance: none; width: calc(100% - 48px); max-width: calc(44rem - 48px); height: 4px; padding: 0; border: 0; background: var(--rule); }
+.practice progress::-webkit-progress-bar { background: var(--rule); }
+.practice progress::-webkit-progress-value { background: var(--pen); }
+.practice progress::-moz-progress-bar { background: var(--pen); }
+.card-space { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding-block: 16px; }
+/* An index card: a red rule under its heading, and writing below. */
+.card.reading { min-height: 15rem; padding: 0 22px 22px; overflow: visible; background: var(--paper); border-radius: 3px; }
+.card > * { max-width: none; }
+.app .card header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 16px; margin-inline: -22px; padding: 12px 22px 9px; border-bottom: 2px solid light-dark(#f08bab, #8c3558); }
+.card header h2 { margin: 0; font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.card header .hint { font-size: 0.9375rem; }
+.card .prompt { padding-top: 6px; font-size: 1.25rem; line-height: 1.5; }
+.card .term { font-size: 1.5rem; line-height: 1.35; }
+.card .answer { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); outline: none; }
+.card .answer > * + * { margin-top: 0.5em; }
+.card .answer .term { font-size: 1.25rem; }
+.grade { display: flex; gap: 12px; padding-block: 4px 24px; }
+.grade button { flex: 1; min-height: 52px; font-size: 1.125rem; font-weight: 650; }
+.grade .missed { background: var(--orange); }
+.grade .got { background: var(--blue); }
+.grade :is(.missed, .got):hover { box-shadow: inset 0 0 0 2px var(--ink); }
+.grade [aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--ink); }
