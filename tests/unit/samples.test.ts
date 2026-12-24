@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { DEFAULT_MARKUP } from '../../src/core/parse/markup.ts'
+import { findChain } from '../../src/core/study/chain.ts'
 import { findGaps } from '../../src/core/study/gaps.ts'
 import { buildMap } from '../../src/core/study/map.ts'
 import { buildDeck, progressOf } from '../../src/core/study/practice.ts'
@@ -29,4 +30,12 @@ it('has practice results that still match the notes, and show every color on the
   const ids = new Set(cards.map((c) => c.id))
   expect(Object.keys(results).filter((id) => !ids.has(id))).toEqual([])
   expect(new Set([...progressOf(cards, results).values()].map((p) => p.standing))).toEqual(new Set(['missed', 'some', 'got', 'new']))
+})
+
+it('has the related concepts that its README suggests', () => {
+  const { map } = load('CS 240 Data structures')
+  const chain = (from: string, to: string) => findChain(map.connections, map.keyOf(from), map.keyOf(to))?.map((s) => s.to)
+  expect(chain('AVL tree', 'Load factor')).toEqual(['binary search tree', 'linked list', 'chaining', 'collision', 'hash function', 'hash table', 'load factor'])
+  expect(chain("Dijkstra's algorithm", 'Linked list')).toEqual(['priority queue', 'heap', 'binary search tree', 'linked list'])
+  expect(chain('Big O', 'Heap')).toBeUndefined()
 })

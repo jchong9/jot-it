@@ -66,6 +66,7 @@ Heap :: complete tree where each parent comes before its children
 Priority queue :: always removes the most important item, usually built on a [[heap]]
 Heapsort :: sorts by repeatedly removing the top of a [[heap]]
 Sift down :: restores the heap after its top is removed
+A [[heap]] is a tree like a [[BST]], but siblings can be in any order
 ! Building a [[heap]] from an array takes $O(n)$, not $O(n \log n)$
 ? When would you pick heapsort over quicksort
 - When the worst case matters, or there is no memory to spare.
