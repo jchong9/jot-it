@@ -21,4 +21,4 @@ Set `NOTES_DIR` to keep notes in another folder, or `PORT` to use another port.
 
 To use it on your phone, see [docs/phone-setup.md](docs/phone-setup.md).
 
-See [docs/plan.md](docs/plan.md) for what comes next.
+See [docs/architecture.md](docs/architecture.md) for how it works and how to add to it.
