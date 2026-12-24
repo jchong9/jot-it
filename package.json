@@ -1,0 +1,60 @@
+{
+  "name": "jot-it",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "vite",
+    "demo": "node samples/start.ts",
+    "serve": "vite build && node src/server/main.ts",
+    "test": "vitest run --config tests/vitest.config.ts",
+    "build": "vite build",
+    "build:phone": "vite build --mode phone",
+    "test:e2e": "(vite build & vite build --mode phone & wait) && playwright test --config tests/playwright.config.ts",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/language-data": "^6.5.2",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.4",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@hono/node-server": "^2.1.13",
+    "@lezer/highlight": "^1.2.5",
+    "cytoscape": "^3.35.1",
+    "hono": "^5.0.5",
+    "katex": "^0.19.1",
+    "mermaid": "^13.0.0",
+    "node-diff3": "^4.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "rehype-highlight": "^7.0.2",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "unist-util-visit": "^5.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "fake-indexeddb": "^6.2.9",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "katex": "$katex"
+  }
+}

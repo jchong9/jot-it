@@ -1,0 +1,6 @@
+node_modules/
+/dist/
+/notes/
+.demo/
+tests/results/
+.DS_Store
