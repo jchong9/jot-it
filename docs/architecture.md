@@ -6,15 +6,16 @@ worked out from them, and nothing uses an LLM.
 
 ## How the parts fit
 
-```
- Computer                                Phone (installed web page)
- screens (src/web)                       screens (src/web), the same code
-    | local server (src/server)             |
- note store (src/store)                  note store (src/store)
-    |                                       |
- files in notes/                         the browser's storage (IndexedDB)
-    \                                      /
-     +---- private GitHub repository -----+
+```mermaid
+flowchart TD
+  subgraph computer [Computer]
+    cs["Screens<br>src/web"] --> sv["Local server<br>src/server"] --> cst["Note store<br>src/store"] --> cf[("notes/ folder")]
+  end
+  subgraph phone [Phone, installed web page]
+    ps["Screens<br>src/web, same code"] --> pst["Note store<br>src/store, same code"] --> pf[("Browser storage<br>IndexedDB")]
+  end
+  cs <-->|sync| gh[("Private GitHub<br>repository")]
+  ps <-->|sync| gh
 ```
 
 | Folder | Holds |
@@ -57,6 +58,14 @@ talk to each other, only to the private repository. A sync runs when the app ope
 about 5 seconds after you stop typing, every 30 seconds while it is open, and when
 you leave it or come back online. For each file it compares three versions: this
 device's, the repository's, and the one from when they last matched.
+
+```mermaid
+flowchart LR
+  read["Read this device<br>and the repository"] --> compare["Compare with<br>the last match"]
+  compare --> apply["Bring in and<br>combine changes"] --> upload["Upload what<br>is new here"]
+  upload -->|another device got there first| read
+  upload -->|accepted| done["Remember<br>this match"]
+```
 
 | Changed on | Result |
 |---|---|
