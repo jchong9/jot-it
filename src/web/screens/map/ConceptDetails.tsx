@@ -4,6 +4,7 @@ import type { Place } from '../../../core/parse/text.ts'
 import type { Connection, MapConcept, Mention } from '../../../core/study/map.ts'
 import type { Progress } from '../../../core/study/practice.ts'
 import { ConceptName, type StandingOf } from './ConceptName.tsx'
+import { Evidence } from './Evidence.tsx'
 
 function wentText({ got, missed, total, at }: Progress) {
   const cards = `${total} practice ${total === 1 ? 'card' : 'cards'}`
@@ -14,9 +15,9 @@ function wentText({ got, missed, total, at }: Progress) {
 }
 
 /** Everything about one concept: what it means, how practice went, and where it comes up. */
-export function ConceptDetails({ concept, progress, standing, connections, byKey, snippet, long, onShortName, onOtherName, onPractice, onChoose, onOpen, onDefine }: {
+export function ConceptDetails({ concept, progress, standing, connections, byKey, snippet, long, onShortName, onOtherName, onPractice, onRelate, onChoose, onOpen, onDefine }: {
   /** What this may be short for. */
-  long?: PlacedConcept; onShortName: (long: PlacedConcept) => Promise<void>; onOtherName?: () => void; onPractice?: () => void
+  long?: PlacedConcept; onShortName: (long: PlacedConcept) => Promise<void>; onOtherName?: () => void; onPractice?: () => void; onRelate?: () => void
   progress?: Progress; standing: StandingOf
   concept: MapConcept; connections: Connection[]; byKey: Map<string, MapConcept>; snippet: (text: string) => ReactNode
   onChoose: (key: string | null) => void; onOpen: (place: Place) => void; onDefine: (concept: MapConcept, meaning: string) => Promise<void>
@@ -33,11 +34,7 @@ export function ConceptDetails({ concept, progress, standing, connections, byKey
     e.preventDefault()
     onDefine(concept, value).then(() => setValue(''), (problem: Error) => setError(problem.message))
   }
-  const place = (m: Mention) => (
-    <button key={`${m.note} ${m.line}`} className="evidence" title="Open in your notes" onClick={() => onOpen(m)}>
-      {m.text || concept.name} <span className="from">{m.lecture}</span>
-    </button>
-  )
+  const place = (m: Mention) => <Evidence key={`${m.note} ${m.line}`} mention={m} fallback={concept.name} onOpen={onOpen} />
   // Lines already shown under a connection aren't repeated.
   const shown = new Set(connections.flatMap((c) => c.why.slice(0, 2)).map((m) => `${m.note} ${m.line}`))
   const elsewhere = concept.mentions.filter((m) => !shown.has(`${m.note} ${m.line}`))
@@ -65,6 +62,7 @@ export function ConceptDetails({ concept, progress, standing, connections, byKey
       )}
       {progress && <p className="hint">{wentText(progress)}</p>}
       {long && <button className="same" onClick={() => void onShortName(long).catch((problem: Error) => setError(problem.message))}>It’s short for {long.name}</button>}
+      {onRelate && <button className="same" onClick={onRelate}>How is this related to…</button>}
       {onPractice && <button className="same" onClick={onPractice}>Practice this and its connections</button>}
       {onOtherName && <button className="same" onClick={onOtherName}>{concept.meanings.length ? 'Add another name' : 'It’s another name for…'}</button>}
       {error && <p className="problem" role="alert">{error}</p>}

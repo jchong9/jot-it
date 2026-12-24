@@ -71,8 +71,17 @@
   .arrange-list .steps button { min-width: 44px; min-height: 44px; }
   .search input, .map-tools > input, .map-tools select { min-height: 44px; }
   .map-tools { padding: 4px 12px 8px; gap: 8px; }
-  .map-tools > input, .map-tools select { flex: 1 1 8rem; width: auto; min-width: 0; }
+  .map-tools > input, .map-tools select { flex: 1 1 5.5rem; width: auto; min-width: 0; }
   .map-tools .modes { flex-basis: 100%; }
+  .map-tools .relate, .relation select { min-height: 44px; }
+  .map-tools .relate span { display: none; }
+  /* The chain and what explains it need the room. */
+  .relating :is(.map-tools > input, .map-tools select, .relate, .standings) { display: none; }
+  .relating .details { max-height: 60%; }
+  .relation .ends { grid-template-columns: 1fr 1fr; margin-bottom: 6px; }
+  .relation select { min-width: 0; }
+  .relation header { padding-top: 6px; }
+  .relation h2 { font-size: 1.125rem; }
   .map-tools .modes button { flex: 1; }
   .details .same, .instead { min-height: 44px; }
   .details .close, .details .source, .details .evidence, .concept { min-height: 44px; }

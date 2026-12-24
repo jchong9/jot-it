@@ -9,6 +9,7 @@ import { GapsView } from './GapsView.tsx'
 import type { MapState } from './map/MapView.tsx'
 import type { PracticeState } from './practice/practiceState.ts'
 
+const emptyMap = (course: string): MapState => ({ course, chosen: null, lecture: '', relation: null })
 // Loaded when first opened.
 const OverviewView = lazy(() => import('./OverviewView.tsx'))
 const MapView = lazy(() => import('./map/MapView.tsx'))
@@ -28,7 +29,7 @@ export function StudyScreens({ notebook, nav, requests, data, onVisit }: Props) 
   const { screen, openFrom, goWide, switchTo } = nav
   const { giveName, giveShortName, askWhichConcept, askOtherName } = requests
   const { concepts, overview, map, deck } = data
-  const [mapState, setMapState] = useState<MapState>({ course: '', chosen: null, lecture: '' })
+  const [mapState, setMapState] = useState<MapState>(emptyMap(''))
   const [practice, setPractice] = useState<PracticeState>({ course: '', scope: '', round: null })
   if (!open?.note || !isStudyScreen(screen)) return null
 
@@ -44,7 +45,7 @@ export function StudyScreens({ notebook, nav, requests, data, onVisit }: Props) 
     map: () => map && (
       <MapView
         key={open.course} map={map} progress={data.progress} markup={markup} concepts={concepts} loadImage={loadImage}
-        state={mapState.course === open.course ? mapState : { course: open.course, chosen: null, lecture: '' }} onState={setMapState}
+        state={mapState.course === open.course ? mapState : emptyMap(open.course)} onState={setMapState}
         onOpen={(place) => openFrom('map', place)}
         onDefine={(c, value) => {
           const { note, line } = c.mentions[0]!

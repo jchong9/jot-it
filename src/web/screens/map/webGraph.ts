@@ -66,6 +66,7 @@ export function drawWeb(container: HTMLElement, concepts: MapConcept[], connecti
       { selector: 'edge.mentioned', style: { width: 1.5, 'line-style': 'dashed', 'line-color': is.faint } },
       { selector: '.dim', style: { opacity: 0.22 } },
       { selector: 'edge.near', style: { 'line-color': is.pen } },
+      { selector: 'edge.step', style: { width: 4 } },
       { selector: 'node.chosen', style: { 'background-fill': 'solid', 'background-color': is.pen, color: is.onPen, 'border-width': 0 } },
     ],
     layout: { name: 'preset' },
@@ -104,18 +105,45 @@ function move(cy: Core, zoom: number, center: { x: number; y: number }, animate:
   else cy.viewport(view)
 }
 
-/** Brings out one concept and its neighbors, or the ones being looked for. */
-export function focusWeb(cy: Core, chosen: string | null, found: Set<string> | null) {
+/** What to bring out: the concepts looked for, the chosen one with its neighbors, or two being related. */
+export interface Focus {
+  found: Set<string> | null
+  chosen: string | null
+  /** The concepts picked so far to be related. */
+  ends: string[]
+  /** Every concept from one end to the other, in order. */
+  chain: string[] | null
+}
+
+/** Brings out what is in focus. A chain appears one step at a time; call the result to stop that. */
+export function focusWeb(cy: Core, { found, chosen, ends, chain }: Focus, animate = true): () => void {
+  const timers: ReturnType<typeof setTimeout>[] = []
   cy.batch(() => {
-    cy.elements().removeClass('dim near chosen')
-    const node = chosen === null ? null : cy.getElementById(chosen)
-    if (node?.nonempty()) {
+    cy.elements().removeClass('dim near step chosen')
+    const node = found || chosen === null ? null : cy.getElementById(chosen)
+    if (!found && chain) {
+      cy.elements().addClass('dim')
+      const wait = animate && !calm() ? Math.min(260, 1500 / chain.length) : 0
+      chain.forEach((key, i) => {
+        const show = () => cy.batch(() => {
+          const here = cy.getElementById(key)
+          here.removeClass('dim')
+          if (i === 0 || i === chain.length - 1) here.addClass('chosen')
+          if (i > 0) here.edgesWith(cy.getElementById(chain[i - 1]!)).removeClass('dim').addClass('near step')
+        })
+        if (wait) timers.push(setTimeout(show, i * wait))
+        else show()
+      })
+    } else if (!found && ends.length) {
+      for (const key of ends) cy.getElementById(key).addClass('chosen')
+    } else if (node?.nonempty()) {
       const near = node.closedNeighborhood()
       cy.elements().not(near).addClass('dim')
       near.edges().addClass('near')
       node.addClass('chosen')
     } else if (found) cy.elements().filter((e) => e.isEdge() || !found.has(e.id())).addClass('dim')
   })
+  return () => timers.forEach(clearTimeout)
 }
 
 /** Colors concepts by how practice went, without drawing them again. */

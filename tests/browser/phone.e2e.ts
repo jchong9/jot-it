@@ -1,3 +1,5 @@
+import { cp } from 'node:fs/promises'
+import { join } from 'node:path'
 import { expect, test } from './fixture.ts'
 
 const shots = process.env.SHOTS
@@ -113,4 +115,18 @@ test('write on a phone', async ({ page }, info) => {
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   expect(errors).toEqual([])
+})
+
+test('relate two concepts on a phone', async ({ page, notesDir }) => {
+  await cp('samples/CS 240 Data structures', join(notesDir, 'CS 240'), { recursive: true })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Menu' }).tap()
+  await page.getByRole('button', { name: 'Map', exact: true }).tap()
+  await page.getByRole('button', { name: 'Relate two concepts' }).tap()
+  await page.getByLabel('First concept').selectOption('Heapsort')
+  await page.getByLabel('Second concept').selectOption('Priority queue')
+  await expect(page.locator('.chain .concept')).toHaveText(['Heapsort', 'Heap', 'Priority queue'])
+  await expect(page.locator('.canvas')).toBeInViewport({ ratio: 0.9 })
+  await expect(page.locator('.chain .evidence').first()).toBeInViewport() // without scrolling
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })

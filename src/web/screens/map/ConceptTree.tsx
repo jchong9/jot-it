@@ -5,15 +5,15 @@ import type { CourseMap } from '../../../core/study/map.ts'
 import { ConceptName, type StandingOf, STANDINGS } from './ConceptName.tsx'
 
 /** The same concepts as a list, under the lecture each belongs to. */
-export function ConceptTree({ standing, map, markup, lecture, found, chosen, onChoose }: {
-  standing: StandingOf; map: CourseMap; markup: Markup; lecture: string; found: Set<string> | null; chosen: string | null; onChoose: (key: string | null) => void
+export function ConceptTree({ standing, map, markup, lecture, found, marked, onChoose }: {
+  standing: StandingOf; map: CourseMap; markup: Markup; lecture: string; found: Set<string> | null; marked: string[]; onChoose: (key: string | null) => void
 }) {
   const [closed, setClosed] = useState<Set<string>>(new Set())
   const page = useRef<HTMLDivElement>(null)
   // The details open over the lower half of a phone's screen.
   useEffect(() => {
-    if (chosen !== null) page.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' })
-  }, [chosen])
+    if (marked.length) page.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' })
+  }, [marked.join('\n')])
   const count = (key: string) => map.connections.filter((c) => c.a === key || c.b === key).length
   return (
     <div className="page tree" ref={page}>
@@ -36,7 +36,7 @@ export function ConceptTree({ standing, map, markup, lecture, found, chosen, onC
                 <ul>
                   {own.map((c) => (
                     <li key={c.key}>
-                      <ConceptName concept={c} standing={standing(c)} chosen={c.key === chosen} onChoose={onChoose} />
+                      <ConceptName concept={c} standing={standing(c)} chosen={marked.includes(c.key)} onChoose={onChoose} />
                       <span className="brief">{saying(c.meanings[0]?.text.split('\n')[0] ?? '', markup) || (c.meanings.length ? '' : 'Not defined yet')}</span>
                       {['missed', 'some', 'got'].includes(standing(c)!) && <span className="hint went">{STANDINGS.find(([k]) => k === standing(c))![1]}</span>}
                       {count(c.key) > 0 && <span className="hint">{count(c.key)} {count(c.key) === 1 ? 'connection' : 'connections'}</span>}

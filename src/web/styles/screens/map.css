@@ -69,3 +69,11 @@ p.standings { padding-left: 40px; }
 .details .same { margin: 8px 20px 0 0; padding-inline: 0; color: var(--pen); font-weight: 600; text-align: left; }
 .details form { margin-top: 10px; justify-items: start; }
 .details label, .details textarea { width: 100%; }
+.map-tools .relate { color: var(--pen); font-weight: 600; }
+.relation .ends { display: grid; gap: 8px; margin: 4px 0 10px; }
+.relation select { width: 100%; padding: 8px 10px; border: 1px solid var(--edge); border-radius: 4px; background: var(--paper); font: inherit; color: inherit; }
+.chain { margin: 12px 0 0; padding: 0; list-style: none; }
+.details .chain li { margin: 0; }
+/* The line between two names is drawn as it is on the map. */
+.chain .step { min-height: 20px; margin-left: 12px; padding: 6px 0 6px 14px; border-left: 4px solid var(--pen); }
+.chain .step.mentioned { border-left-style: dashed; }

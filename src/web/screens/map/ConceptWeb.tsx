@@ -4,17 +4,20 @@ import type { Markup } from '../../../core/parse/markup.ts'
 import type { Connection, MapConcept } from '../../../core/study/map.ts'
 import { useDark } from '../../shell/theme.ts'
 import { ConceptName, type StandingOf } from './ConceptName.tsx'
-import { centerWeb, colorWeb, drawWeb, fitWeb, focusWeb, openWeb, zoomWeb } from './webGraph.ts'
+import { centerWeb, colorWeb, drawWeb, fitWeb, type Focus, focusWeb, openWeb, zoomWeb } from './webGraph.ts'
+
+const namesIn = (cy: Core, keys: Set<string>) => cy.nodes().filter((n) => keys.has(n.id()))
 
 /** Concepts drawn with lines between the connected ones. */
-export function ConceptWeb({ standing, concepts, connections, chosen, found, markup, legend, onChoose }: {
+export function ConceptWeb({ standing, concepts, connections, chosen, ends, chain, found, markup, legend, onChoose }: Focus & {
   standing: StandingOf; legend: ReactNode
-  concepts: MapConcept[]; connections: Connection[]; chosen: string | null; found: Set<string> | null; markup: Markup; onChoose: (key: string | null) => void
+  concepts: MapConcept[]; connections: Connection[]; markup: Markup; onChoose: (key: string | null) => void
 }) {
   const box = useRef<HTMLDivElement>(null)
   const cy = useRef<Core | null>(null)
-  const latest = useRef({ chosen, onChoose })
-  latest.current = { chosen, onChoose }
+  const focus: Focus = { chosen, ends, chain, found }
+  const latest = useRef({ focus, onChoose })
+  latest.current = { focus, onChoose }
   const joined = new Set(connections.flatMap((c) => [c.a, c.b]))
   const alone = concepts.filter((c) => !joined.has(c.key))
   const dark = useDark()
@@ -35,10 +38,13 @@ export function ConceptWeb({ standing, concepts, connections, chosen, found, mar
       color.current()
       const settle = () => {
         drawn.resize()
-        if (latest.current.chosen !== null && drawn.getElementById(latest.current.chosen).nonempty()) centerWeb(drawn, latest.current.chosen, false)
+        const { chosen, chain, ends } = latest.current.focus
+        const one = chosen ?? (ends.length === 1 ? ends[0]! : null)
+        if (chain || ends.length === 2) fitWeb(drawn, namesIn(drawn, new Set(chain ?? ends)), false)
+        else if (one !== null && drawn.getElementById(one).nonempty()) centerWeb(drawn, one, false)
         else openWeb(drawn)
       }
-      focusWeb(drawn, latest.current.chosen, null)
+      focusWeb(drawn, latest.current.focus, false)
       settle()
       let size = ''
       watch = new ResizeObserver(([entry]) => {
@@ -59,10 +65,12 @@ export function ConceptWeb({ standing, concepts, connections, chosen, found, mar
 
   useEffect(() => {
     if (!cy.current) return
-    focusWeb(cy.current, found ? null : chosen, found)
-    if (found?.size) fitWeb(cy.current, cy.current.nodes().filter((n) => found.has(n.id())), true, cy.current.width() < 500 ? 84 : 0)
-    else if (chosen !== null) centerWeb(cy.current, chosen)
-  }, [chosen, found])
+    const stop = focusWeb(cy.current, focus)
+    if (found?.size) fitWeb(cy.current, namesIn(cy.current, found), true, cy.current.width() < 500 ? 84 : 0)
+    else if (!found && ends.length === 2) fitWeb(cy.current, namesIn(cy.current, new Set(chain ?? ends)))
+    else if (chosen !== null || ends.length === 1) centerWeb(cy.current, chosen ?? ends[0]!)
+    return stop
+  }, [chosen, found, ends.join('\n'), chain?.join('\n')])
 
   const act = (action: (c: Core) => void) => () => { if (cy.current) action(cy.current) }
   return (
@@ -86,7 +94,7 @@ export function ConceptWeb({ standing, concepts, connections, chosen, found, mar
       {alone.length > 0 && (
         <div className="alone">
           <h2>Not connected to anything</h2>
-          <ul>{alone.map((c) => <li key={c.key} className={found && !found.has(c.key) ? 'faded' : undefined}><ConceptName concept={c} standing={standing(c)} chosen={c.key === chosen} onChoose={onChoose} /></li>)}</ul>
+          <ul>{alone.map((c) => <li key={c.key} className={found && !found.has(c.key) ? 'faded' : undefined}><ConceptName concept={c} standing={standing(c)} chosen={c.key === chosen || ends.includes(c.key)} onChoose={onChoose} /></li>)}</ul>
         </div>
       )}
     </div>
