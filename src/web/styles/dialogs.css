@@ -28,7 +28,8 @@ dialog.settings { width: min(520px, calc(100vw - 32px)); }
 .settings .hint { font-size: 0.9375rem; }
 .settings .change { padding-inline: 0; color: var(--pen); font-weight: 600; }
 
-dialog.trash { width: min(560px, calc(100vw - 32px)); }
+/* Held at the top, so it stays put as the list gets shorter. */
+dialog.trash { --top: 10dvh; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 2 * var(--top)); margin-top: var(--top); }
 .trash h2:focus { outline: none; }
 .trash ul { max-height: 52dvh; margin: 12px -8px 8px; padding-inline: 8px; overflow-y: auto; border-block: 1px solid var(--line); }
 .trash li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 12px 0; }

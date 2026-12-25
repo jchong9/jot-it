@@ -36,6 +36,7 @@
   .list-shown .backdrop { display: block; position: fixed; z-index: 10; inset: 0; border-radius: 0; background: var(--veil); }
   .settings li { padding: 8px 0; }
   .trash :is(.choice, .dialog-actions) p { flex-basis: 100%; }
+  dialog.trash { --top: 3dvh; }
   .trash .choice p { text-align: right; }
   .settings ul { margin: 4px 0 12px; }
   .phone-only { display: revert; }

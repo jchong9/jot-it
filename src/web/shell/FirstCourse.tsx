@@ -1,15 +1,13 @@
 import { type FormEvent, useEffect, useState } from 'react'
-import { api } from '../data/api.ts'
+import type { TrashActions } from '../state/useTrash.ts'
 
-interface Props { onCreate: (name: string) => Promise<void>; onSync: () => void; onTrash: () => void }
+interface Props { onCreate: (name: string) => Promise<void>; onSync: () => void; trash: TrashActions; onTrash: () => void }
 
 /** The first thing you see, before there are any notes. */
-export function FirstCourse({ onCreate, onSync, onTrash }: Props) {
+export function FirstCourse({ onCreate, onSync, trash: { found, load }, onTrash }: Props) {
   const [name, setName] = useState('')
   const [error, setError] = useState('')
-  /** Settings, the usual way there, isn't on this page. */
-  const [anyDeleted, setAnyDeleted] = useState(false)
-  useEffect(() => void api.trash().then((t) => setAnyDeleted(t.deleted.length > 0), () => {}), [])
+  useEffect(() => void load().catch(() => {}), [load])
   const submit = (e: FormEvent) => {
     e.preventDefault()
     onCreate(name).catch((problem: Error) => setError(problem.message))
@@ -27,7 +25,8 @@ export function FirstCourse({ onCreate, onSync, onTrash }: Props) {
         {error && <p className="problem" role="alert">{error}</p>}
         <button className="primary">Create course</button>
         <button type="button" className="quiet-link" onClick={onSync}>Get my notes from another device</button>
-        {anyDeleted && <button type="button" className="quiet-link" onClick={onTrash}>View deleted notes</button>}
+        {/* Settings, the usual way there, isn't on this page. */}
+        {!!found?.deleted.length && <button type="button" className="quiet-link" onClick={onTrash}>View deleted notes</button>}
       </form>
     </main>
   )

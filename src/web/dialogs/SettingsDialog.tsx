@@ -16,11 +16,6 @@ const LOOKS: [Look, string][] = [['auto', 'Auto'], ['light', 'Light'], ['dark', 
 export function SettingsDialog({ sync, onSync, onMarkup, onTrash, onClose }: Props) {
   const ref = useModal()
   const [appearance, setAppearance] = useState(look)
-  const go = (action: () => void) => {
-    ref.current?.close()
-    onClose()
-    action()
-  }
   return (
     <dialog ref={ref} className="settings" onClose={onClose} aria-labelledby="settings-title">
       <h2 id="settings-title">Settings</h2>
@@ -35,18 +30,18 @@ export function SettingsDialog({ sync, onSync, onMarkup, onTrash, onClose }: Pro
         </li>
         <li>
           <div><strong>Markup</strong><p className="hint">The symbols that mark definitions, key points and more</p></div>
-          <button className="change" onClick={() => go(onMarkup)}>Customize markup</button>
+          <button className="change" onClick={onMarkup}>Customize markup</button>
         </li>
         <li>
           <div><strong>Sync</strong><p className="hint">{sync || 'Use the same notes on your phone and computer'}</p></div>
-          <button className="change" onClick={() => go(onSync)}>{sync ? 'Manage sync' : 'Set up sync'}</button>
+          <button className="change" onClick={onSync}>{sync ? 'Manage sync' : 'Set up sync'}</button>
         </li>
         <li>
           <div><strong>Deleted notes</strong><p className="hint">Restore them, or delete them permanently</p></div>
-          <button className="change" onClick={() => go(onTrash)}>View deleted</button>
+          <button className="change" onClick={onTrash}>View deleted</button>
         </li>
       </ul>
-      <div className="dialog-actions"><button className="primary" onClick={() => go(() => {})}>Done</button></div>
+      <div className="dialog-actions"><button className="primary" onClick={() => ref.current?.close()}>Done</button></div>
     </dialog>
   )
 }
