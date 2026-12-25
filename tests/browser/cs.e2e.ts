@@ -132,3 +132,13 @@ test('edit a table as a grid', async ({ page, notesDir }) => {
   expect(await readFile(file, 'utf8')).not.toContain('Kept')
   expect(errors).toEqual([])
 })
+
+test('long table cells show all their text', async ({ page, notesDir }) => {
+  await mkdir(join(notesDir, 'CS'))
+  await writeFile(join(notesDir, 'CS', 'Notes.md'), 'Above\n\n| | Array |\n| --- | --- |\n| Adding | has to move everything after it along by one place |\n')
+  await page.goto('/')
+  await page.locator('.table-preview').click()
+  const cell = page.getByRole('dialog', { name: 'Table' }).getByLabel('Row 1, column 2')
+  await expect(cell).toBeVisible()
+  await expect.poll(() => cell.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1)
+})

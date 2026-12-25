@@ -142,8 +142,17 @@ function Cell({ id, value, heading, label, onChange, ...rest }: CellProps) {
   const ref = useRef<HTMLTextAreaElement>(null)
   useLayoutEffect(() => {
     const box = ref.current!
-    box.style.height = 'auto'
-    box.style.height = `${box.scrollHeight}px`
+    let width = -1
+    const fit = () => {
+      if (box.offsetWidth === width) return
+      width = box.offsetWidth
+      box.style.height = 'auto'
+      box.style.height = `${box.scrollHeight}px`
+    }
+    fit()
+    const resized = new ResizeObserver(fit) // it has no width until the dialog opens
+    resized.observe(box)
+    return () => resized.disconnect()
   }, [value])
   return (
     <textarea
