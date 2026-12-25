@@ -1,11 +1,11 @@
 import type { Markup } from '../../core/parse/markup.ts'
 import type { Bytes } from '../../core/sync/files.ts'
 import type { CourseSummary, NoteContent } from '../../store/store.ts'
-import type { Trash } from '../../store/trash.ts'
+import type { Deleted, Place, Trash } from '../../store/trash.ts'
 import { deviceApi } from './deviceApi.ts'
 import { ConflictError } from './saver.ts'
 
-export type { CourseSummary, NoteContent }
+export type { CourseSummary, Deleted, NoteContent, Place, Trash }
 
 async function send(path: string, method: string, body?: BodyInit, type = 'application/json'): Promise<Response> {
   let response: Response
@@ -44,7 +44,7 @@ const serverApi = {
   deleteNote: (c: string, n: string) => call<string>(note(c, n), 'DELETE'),
   trash: () => call<Trash>('/trash'),
   /** Says where it went, as its name may have been taken since. */
-  restore: (item: string) => call<{ course: string; note: string | null }>('/restore', 'POST', { item }),
+  restore: (item: string) => call<Place>('/restore', 'POST', { item }),
   deleteForever: async (items: string[]): Promise<void> => void (await call('/trash', 'DELETE', { items })),
 
   files: () => call<Record<string, string>>('/files'),

@@ -84,7 +84,7 @@ flowchart LR
 Deleting moves a note or course to `.trash`, under a name that holds when it was
 deleted and where it came from. **Settings > Deleted notes** restores it, under a new name if
 its own is taken, or deletes it permanently along with its earlier versions.
-Nothing is removed from the trash by itself. `src/store/trash.ts` reads those names.
+Nothing is removed from the trash by itself. `src/store/trash.ts` looks after that folder.
 
 ## Syncing
 
