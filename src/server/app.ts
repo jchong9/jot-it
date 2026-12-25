@@ -85,8 +85,13 @@ export function createApp(store: NoteStore) {
     return c.json(await store.deleteNote(c.req.param('course'), c.req.param('note')))
   })
   app.post('/restore', async (c) => {
-    const { note } = await body(c)
-    await store.restore(await field(c, 'item'), await field(c, 'course'), typeof note === 'string' ? note : null)
+    return c.json(await store.restore(await field(c, 'item')))
+  })
+  app.get('/trash', async (c) => c.json(await store.listTrash()))
+  app.delete('/trash', async (c) => {
+    const { items } = await body(c)
+    if (!Array.isArray(items) || !items.every((i) => typeof i === 'string')) throw new StoreError('invalid', 'Missing items.')
+    await store.deleteForever(items)
     return c.json({})
   })
   return app

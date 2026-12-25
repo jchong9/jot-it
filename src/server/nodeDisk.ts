@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rename, rm, stat, unlink, writeFile } from 'node:fs/promises'
 import type { Disk } from '../store/disk.ts'
 
 export const nodeDisk: Disk = {
@@ -11,5 +11,6 @@ export const nodeDisk: Disk = {
   write: (path, data, options) => writeFile(path, data, { flush: true, flag: options?.mustBeNew ? 'wx' : 'w' }),
   move: rename,
   remove: unlink,
+  removeAll: (path) => rm(path, { recursive: true }),
   exists: (path) => stat(path).then(() => true, () => false),
 }

@@ -7,7 +7,7 @@
 @media (hover: none), (max-width: 760px) {
   .sidebar button, .list-toggle, .switcher .notes button, .menu summary, .menu > div button, .modes button, .back, .bar button, .toast button,
   .tools button, .cm-editor .cm-panel.cm-search :is(button, label), .concept-card button,
-  .primary, .check, .choices button, .show-rest, .instead, .settings .change, .dialog-actions button, .table-tools button, .arrange-tools button,
+  .primary, .check, .choices button, .show-rest, .instead, .settings .change, .trash .choice button, .dialog-actions button, .table-tools button, .arrange-tools button,
   .search input, .result, .gaps li > button, .gaps form button, .overview .print, .overview .see-gaps,
   .map-tools > input, .map-tools select, .map-tools .relate, .concept, .zoom button, .standings button, .tree .branch,
   .details .close, .details .source, .details .evidence, .details .same, .relation select,
@@ -35,6 +35,8 @@
   }
   .list-shown .backdrop { display: block; position: fixed; z-index: 10; inset: 0; border-radius: 0; background: var(--veil); }
   .settings li { padding: 8px 0; }
+  .trash :is(.choice, .dialog-actions) p { flex-basis: 100%; }
+  .trash .choice p { text-align: right; }
   .settings ul { margin: 4px 0 12px; }
   .phone-only { display: revert; }
   .list-toggle { display: block; flex: none; }

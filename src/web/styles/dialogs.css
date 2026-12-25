@@ -28,6 +28,20 @@ dialog.settings { width: min(520px, calc(100vw - 32px)); }
 .settings .hint { font-size: 0.9375rem; }
 .settings .change { padding-inline: 0; color: var(--pen); font-weight: 600; }
 
+dialog.trash { width: min(560px, calc(100vw - 32px)); }
+.trash h2:focus { outline: none; }
+.trash ul { max-height: 52dvh; margin: 12px -8px 8px; padding-inline: 8px; overflow-y: auto; border-block: 1px solid var(--line); }
+.trash li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 12px 0; }
+.trash li + li { border-top: 1px solid var(--line); }
+.trash li > div:first-child { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.trash .hint { font-size: 0.9375rem; }
+.trash .about { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trash .choice { scroll-margin-block: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; margin-left: auto; }
+.trash .change { color: var(--pen); font-weight: 600; }
+.trash .done:empty { display: none; }
+.trash .dialog-actions { flex-wrap: wrap; align-items: center; margin-top: 16px; }
+.trash .dialog-actions p { flex: 1 1 12rem; }
+
 dialog.insert ul { margin: 12px -10px; }
 dialog.insert li button, dialog.insert .file { display: block; width: 100%; min-height: 44px; padding: 8px 10px; text-align: left; font-weight: 400; border-radius: 4px; }
 dialog.insert .file { cursor: pointer; }

@@ -1,6 +1,7 @@
 import type { Markup } from '../../core/parse/markup.ts'
 import type { Bytes } from '../../core/sync/files.ts'
 import type { CourseSummary, NoteContent } from '../../store/store.ts'
+import type { Trash } from '../../store/trash.ts'
 import { deviceApi } from './deviceApi.ts'
 import { ConflictError } from './saver.ts'
 
@@ -41,7 +42,10 @@ const serverApi = {
     call<{ version: string }>(note(c, n), 'PUT', { text, version, keepPrevious }).then((r) => r.version),
   renameNote: (c: string, from: string, name: string): Promise<unknown> => call(note(c, from), 'PATCH', { name }),
   deleteNote: (c: string, n: string) => call<string>(note(c, n), 'DELETE'),
-  restore: (item: string, course: string, note: string | null): Promise<unknown> => call('/restore', 'POST', { item, course, note }),
+  trash: () => call<Trash>('/trash'),
+  /** Says where it went, as its name may have been taken since. */
+  restore: (item: string) => call<{ course: string; note: string | null }>('/restore', 'POST', { item }),
+  deleteForever: async (items: string[]): Promise<void> => void (await call('/trash', 'DELETE', { items })),
 
   files: () => call<Record<string, string>>('/files'),
   readFile: async (path: string): Promise<Bytes> => new Uint8Array(await (await send(file(path), 'GET')).arrayBuffer()),

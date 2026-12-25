@@ -4,6 +4,7 @@ import { checkMarkup, DEFAULT_MARKUP, type Markup } from '../core/parse/markup.t
 import { courseDataMerge } from '../core/sync/courseData.ts'
 import { type Bytes, decode, encode, fingerprint, isNotesFile, nameProblem } from '../core/sync/files.ts'
 import { type Disk, joinPath as join, parentPath } from './disk.ts'
+import { earlierVersions, type Origin, originOf, stampOf, stampToTime, type Trash, trashName } from './trash.ts'
 
 export interface NoteContent { text: string; version: string }
 export interface NoteSummary { name: string; lectures: Lecture[]; concepts: Concept[] }
@@ -160,10 +161,9 @@ export class NoteStore {
     const dir = this.historyDir(course, note)
     await this.disk.ensureDir(dir)
     const kept = (await this.disk.list(dir)).map((e) => e.name).filter((f) => f.endsWith('.md')).sort()
-    const lastTime = (kept.length ? stampToTime(kept.at(-1)!) : null) ?? -Infinity
+    const lastTime = (kept.length ? stampToTime(kept.at(-1)!.slice(0, -3)) : null) ?? -Infinity
     if (!always && this.now() - lastTime < HISTORY_GAP) return
-    const stamp = new Date(this.now()).toISOString().replaceAll(':', '-')
-    await this.disk.write(join(dir, `${stamp}.md`), encode(text))
+    await this.disk.write(join(dir, `${stampOf(this.now())}.md`), encode(text))
     for (const old of kept.slice(0, Math.max(0, kept.length + 1 - HISTORY_LIMIT))) await this.disk.remove(join(dir, old))
   }
 
@@ -177,7 +177,7 @@ export class NoteStore {
       const oldHistory = this.historyDir(course, from)
       const newHistory = this.historyDir(course, to)
       if (oldHistory.toLowerCase() !== newHistory.toLowerCase() && (await this.disk.exists(newHistory))) {
-        await this.trash(newHistory, `${to} earlier versions`) // left by a deleted note
+        await this.trash(`${clean(course)}/.history/${clean(to)}`, earlierVersions(clean(to))) // left by a deleted note
       }
       if (await this.disk.exists(oldHistory)) await this.disk.move(oldHistory, newHistory)
     })
@@ -193,29 +193,107 @@ export class NoteStore {
   }
 
   deleteCourse(course: string) {
-    return this.exclusive(() => this.trash(this.courseDir(course), clean(course)))
+    return this.exclusive(() => this.trash(clean(course)))
   }
 
   deleteNote(course: string, note: string) {
-    return this.exclusive(() => this.trash(this.notePath(course, note), `${clean(course)} - ${clean(note)}.md`))
+    return this.exclusive(() => this.trash(`${clean(course)}/${clean(note)}.md`))
   }
 
-  /** Puts back something just deleted, by the name it has in the trash. */
-  restore(item: string, course: string, note: string | null) {
+  /** What was deleted, newest first. */
+  async listTrash(): Promise<Trash> {
+    const found: Trash = { deleted: [], others: [] }
+    for (const { name: item, origin } of await this.trashed()) {
+      const about = origin && (await this.describe(join(this.root, '.trash', item), origin))
+      if (!origin || about == null) found.others.push(item)
+      else found.deleted.push({ item, course: origin.course, note: origin.file?.slice(0, -3) ?? null, at: origin.at, about })
+    }
+    return found
+  }
+
+  private async trashed() {
+    const bin = join(this.root, '.trash')
+    if (!(await this.disk.exists(bin))) return []
+    const courses = (await this.disk.list(this.root)).filter((e) => e.dir).map((e) => e.name)
+    return (await this.disk.list(bin))
+      .filter((e) => !e.name.startsWith('.'))
+      .map((e) => ({ name: e.name, origin: originOf(e.name, e.dir, courses) }))
+      .sort((a, b) => (a.name < b.name ? 1 : -1))
+  }
+
+  /** Null for anything but a note, or a course that had some. */
+  private async describe(path: string, { file }: Origin): Promise<string | null> {
+    if (file === null) {
+      const notes = (await this.disk.list(path)).filter((e) => !e.dir && e.name.endsWith('.md') && !e.name.startsWith('.'))
+      return notes.length ? notes.map((e) => e.name.slice(0, -3)).join(', ') : null
+    }
+    if (!file.endsWith('.md')) return null
+    const text = await this.readText(path)
+    return parseLectures(text).map((l) => l.title).join(', ') || (/\S.*/.exec(text)?.[0].slice(0, 200) ?? '')
+  }
+
+  /** Puts something back, under a new name if its own has been taken since. Says where it went. */
+  restore(item: string): Promise<{ course: string; note: string | null }> {
     return this.exclusive(async () => {
-      if (item.startsWith('.') || /[/\\]/.test(item)) throw new StoreError('invalid', 'That isn’t in the trash.')
-      if (note !== null) await this.disk.ensureDir(this.courseDir(course))
-      await this.move(join(this.root, '.trash', item), note === null ? this.courseDir(course) : this.notePath(course, note), note === null ? 'course' : 'note')
+      const trashed = await this.trashed()
+      const origin = trashed.find((t) => t.name === item)?.origin
+      if (!origin) throw new StoreError('missing', 'That is no longer in Deleted notes.')
+      const from = join(this.root, '.trash', item)
+      if (origin.file === null) {
+        const course = await this.freeName(origin.course, (name) => this.courseDir(name))
+        await this.disk.move(from, this.courseDir(course))
+        return { course, note: null }
+      }
+      const { course, file } = origin
+      const text = file.endsWith('.md') ? await this.readText(from) : null
+      if (text === null) throw new StoreError('invalid', 'Only notes and courses can be restored.')
+      await this.disk.ensureDir(this.courseDir(course))
+      const note = await this.freeName(file.slice(0, -3), (name) => this.notePath(course, name))
+      await this.disk.move(from, this.notePath(course, note))
+      // Syncing deletes a course file by file, so its pictures may be here on their own.
+      for (const { name, origin: o } of trashed) {
+        if (o?.course !== course || !o.file?.startsWith('images/') || !text.includes(o.file)) continue
+        const picture = join(this.courseDir(course), o.file)
+        if (await this.disk.exists(picture)) continue
+        await this.disk.ensureDir(parentPath(picture))
+        await this.disk.move(join(this.root, '.trash', name), picture)
+      }
+      return { course, note }
     })
   }
 
-  private async trash(path: string, label: string): Promise<string> {
-    if (!(await this.disk.exists(path))) throw new StoreError('missing', 'That no longer exists.')
+  private async freeName(name: string, pathOf: (name: string) => string) {
+    let free = name
+    for (let n = 1; await this.disk.exists(pathOf(free)); n++) free = `${name.slice(0, 80)} (restored${n > 1 ? ` ${n}` : ''})`
+    return free
+  }
+
+  /** Removes things in the trash for good, with the earlier versions kept of those notes. */
+  deleteForever(items: string[]): Promise<void> {
+    return this.exclusive(async () => {
+      const trashed = await this.trashed()
+      // Only names found in the trash are ever used, so nothing outside it can be reached.
+      const going = trashed.filter((t) => items.includes(t.name))
+      const staying = trashed.filter((t) => !items.includes(t.name))
+      for (const { name, origin } of going) {
+        await this.disk.removeAll(join(this.root, '.trash', name))
+        if (!origin?.certain || !origin.file?.endsWith('.md')) continue
+        const { course, file } = origin
+        const history = this.historyDir(course, file.slice(0, -3))
+        const wanted = staying.some((t) => t.origin?.course === course && t.origin.file === file) || (await this.disk.exists(join(this.courseDir(course), file)))
+        if (!wanted && (await this.disk.exists(history))) await this.disk.removeAll(history)
+      }
+    })
+  }
+
+  /** `path` is where it is inside the notes folder. */
+  private async trash(path: string, label = path): Promise<string> {
+    const from = join(this.root, path)
+    if (!(await this.disk.exists(from))) throw new StoreError('missing', 'That no longer exists.')
     const bin = join(this.root, '.trash')
     await this.disk.ensureDir(bin)
-    const stamp = new Date(this.now()).toISOString().replaceAll(':', '-')
-    const item = `${stamp} ${crypto.randomUUID().slice(0, 4)} ${label}`
-    await this.disk.move(path, join(bin, item))
+    const item = trashName(label, this.now())
+    await this.disk.move(from, join(bin, item))
     return item
   }
 
@@ -280,10 +358,10 @@ export class NoteStore {
   removeFile(path: string, expected: string): Promise<void> {
     return this.exclusive(async () => {
       await this.expect(path, expected)
-      await this.trash(this.filePath(path), path.replaceAll('/', ' - '))
+      await this.trash(path)
       const course = path.split('/')[0]!
       const left = Object.keys(await this.files()).some((f) => f.startsWith(`${course}/`) && !courseDataMerge(f))
-      if (!left && path.includes('/')) await this.trash(this.courseDir(course), course)
+      if (!left && path.includes('/')) await this.trash(course)
     })
   }
 
@@ -311,9 +389,4 @@ export class NoteStore {
       await this.replace(join(this.root, '.sync.json'), encode(JSON.stringify(state)))
     })
   }
-}
-
-function stampToTime(file: string): number | null {
-  const time = Date.parse(file.slice(0, -3).replace(/T(\d\d)-(\d\d)-/, 'T$1:$2:'))
-  return Number.isNaN(time) ? null : time
 }

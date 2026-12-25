@@ -6,10 +6,9 @@ import { api } from '../data/api.ts'
 import type { DialogRequest } from '../dialogs/Dialog.tsx'
 import { conceptsIn } from '../editor/analysis.ts'
 import type { Notebook } from './useNotebook.ts'
+import type { TrashActions } from './useTrash.ts'
 
-const UNDO_DELETE = import.meta.env.VITE_PHONE
-  ? 'You can undo this until you close the app.'
-  : 'You can undo this. A copy also stays in the .trash folder inside your notes folder.'
+const UNDO_DELETE = 'You can bring it back later from Deleted notes, in Settings.'
 
 const tidy = (name: string) => name.trim().normalize('NFC')
 
@@ -23,9 +22,8 @@ const nameCheck = (taken: string[], what: string, own?: string) => (name: string
 export type Requests = ReturnType<typeof useRequests>
 
 /** Naming, renaming and deleting, each of which asks something first. */
-export function useRequests({ courses, open, markup, view, syncer, refresh, settle, openNote, openFirst, editNote, setProblem }: Notebook) {
+export function useRequests({ courses, open, markup, view, refresh, settle, openNote, openFirst, editNote, setProblem }: Notebook, onDeleted: TrashActions['setJustDeleted']) {
   const [dialog, setDialog] = useState<DialogRequest | null>(null)
-  const [deleted, setDeleted] = useState<{ item: string; course: string; note: string | null } | null>(null)
 
   const giveName = (long: { name: string; note: string | null; line: number }, short: string) =>
     editNote(long.note ?? open!.note!, (t) => addName(t, long.line, long.name, short, markup))
@@ -114,7 +112,7 @@ export function useRequests({ courses, open, markup, view, syncer, refresh, sett
       run: async () => {
         await settle()
         const item = await api.deleteNote(course, note)
-        setDeleted({ item, course, note })
+        onDeleted({ item, name: note })
         await openFirst(await refresh(), course)
       },
     }),
@@ -125,25 +123,11 @@ export function useRequests({ courses, open, markup, view, syncer, refresh, sett
       run: async () => {
         await settle()
         const item = await api.deleteCourse(course)
-        setDeleted({ item, course, note: null })
+        onDeleted({ item, name: course })
         await openFirst(await refresh())
       },
     }),
   }
 
-  async function undoDelete() {
-    const { item, course, note } = deleted!
-    try {
-      await settle()
-      await api.restore(item, course, note)
-      setDeleted(null)
-      syncer.current?.soon()
-      const list = await refresh()
-      await (note === null ? openFirst(list, course) : openNote({ course, note }))
-    } catch (e) {
-      setProblem((e as Error).message)
-    }
-  }
-
-  return { dialog, setDialog, deleted, setDeleted, undoDelete, createCourse, giveName, giveShortName, askWhichConcept, askOtherName, ...ask }
+  return { dialog, setDialog, createCourse, giveName, giveShortName, askWhichConcept, askOtherName, ...ask }
 }

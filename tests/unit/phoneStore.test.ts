@@ -94,15 +94,11 @@ describe('NoteStore on a phone', () => {
     await store.createCourse('BIO 201')
     const { version } = await store.readNote('BIO 201', 'Notes')
     await store.saveNote('BIO 201', 'Notes', 'cells', version)
-    await store.restore(await store.deleteNote('BIO 201', 'Notes'), 'BIO 201', 'Notes')
+    await store.restore(await store.deleteNote('BIO 201', 'Notes'))
     expect((await store.readNote('BIO 201', 'Notes')).text).toBe('cells')
-    const item = await store.deleteCourse('BIO 201')
-    await store.createCourse('BIO 201')
-    await expect(store.restore(item, 'BIO 201', null)).rejects.toMatchObject({ code: 'exists' })
-    await store.deleteCourse('BIO 201')
-    await store.restore(item, 'BIO 201', null)
+    await store.restore(await store.deleteCourse('BIO 201'))
     expect((await store.readNote('BIO 201', 'Notes')).text).toBe('cells')
-    await expect(store.restore('../BIO 201', 'Other', null)).rejects.toMatchObject({ code: 'invalid' })
+    await expect(store.restore('../BIO 201')).rejects.toMatchObject({ code: 'missing' })
   })
 
   it('moves deleted things to a trash folder', async () => {

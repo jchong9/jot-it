@@ -9,6 +9,7 @@ import { MarkupDialog } from './dialogs/MarkupDialog.tsx'
 import { SettingsDialog } from './dialogs/SettingsDialog.tsx'
 import { SyncDialog } from './dialogs/SyncDialog.tsx'
 import { TableDialog } from './dialogs/TableDialog.tsx'
+import { TrashDialog } from './dialogs/TrashDialog.tsx'
 import { rearrange } from './editor/changes.ts'
 import { closeTable, openTable, updateTable } from './editor/tables.ts'
 import { ArrangeView } from './screens/ArrangeView.tsx'
@@ -25,11 +26,12 @@ import { useCourseData, useLibrary } from './state/useCourseData.ts'
 import { useNavigation } from './state/useNavigation.ts'
 import { type NotebookEvents, useNotebook } from './state/useNotebook.ts'
 import { useRequests } from './state/useRequests.ts'
+import { useTrash } from './state/useTrash.ts'
 import { useVisibleHeight } from './state/useVisibleHeight.ts'
 
 const ReadView = lazy(() => import('./reading/ReadView.tsx'))
 
-type Panel = 'settings' | 'sync' | 'markup' | 'insert'
+type Panel = 'settings' | 'trash' | 'sync' | 'markup' | 'insert'
 
 export function App() {
   const events = useRef<NotebookEvents>(null!) // filled in below, before anything can happen
@@ -37,7 +39,8 @@ export function App() {
   const { courses, open, text, markup, view, syncer, syncStatus, problem, loadImage } = notebook
   const nav = useNavigation(notebook)
   const { screen, reading, cameFrom, moves, setMoves, listShown, setListShown, openFrom, goBack, followReading } = nav
-  const requests = useRequests(notebook)
+  const trash = useTrash(notebook)
+  const requests = useRequests(notebook, trash.setJustDeleted)
 
   const [query, setQuery] = useState('')
   const [table, setTable] = useState<Table | null>(null)
@@ -68,12 +71,17 @@ export function App() {
     />
   )
 
+  const trashDialog = panel === 'trash' && (
+    <TrashDialog synced={syncStatus.state !== 'off'} onRestore={trash.restore} onDelete={trash.deleteForever} onClose={() => closePanel('trash')} />
+  )
+
   if (courses?.length === 0) {
     return (
       <>
-        <FirstCourse onCreate={requests.createCourse} onSync={() => setPanel('sync')} />
-        <Toasts requests={requests}>{problem && <p className="toast" role="alert">{problem}</p>}</Toasts>
+        <FirstCourse onCreate={requests.createCourse} onSync={() => setPanel('sync')} onTrash={() => setPanel('trash')} />
+        <Toasts trash={trash}>{problem && <p className="toast" role="alert">{problem}</p>}</Toasts>
         {syncDialog}
+        {trashDialog}
       </>
     )
   }
@@ -126,15 +134,16 @@ export function App() {
           </div>
         )}
       </main>
-      <Toasts requests={requests} />
+      <Toasts trash={trash} />
 
       {panel === 'settings' && (
         <SettingsDialog
           sync={syncStatus.state === 'off' ? '' : `${SYNC_TEXT[syncStatus.state]} with ${syncStatus.repo}`}
-          onSync={() => setPanel('sync')} onMarkup={() => setPanel('markup')} onClose={() => closePanel('settings')}
+          onSync={() => setPanel('sync')} onMarkup={() => setPanel('markup')} onTrash={() => setPanel('trash')} onClose={() => closePanel('settings')}
         />
       )}
       {syncDialog}
+      {trashDialog}
       {panel === 'markup' && (
         <MarkupDialog markup={markup} onSave={notebook.saveMarkup} onClose={() => { closePanel('markup'); view.current?.focus() }} />
       )}

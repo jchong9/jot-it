@@ -98,6 +98,10 @@ export function browserDisk(name = 'note-organizer'): Disk {
       if (!(await get(files, path))) throw fail('ENOENT', path)
       await done(files.delete(keyOf(path)))
     }),
+    removeAll: (path) => run('readwrite', async (files) => {
+      await done(files.delete(keyOf(path)))
+      await done(files.delete(below(path)))
+    }),
     exists: (path) => run('readonly', async (files) => Boolean(await get(files, path))),
   }
 }

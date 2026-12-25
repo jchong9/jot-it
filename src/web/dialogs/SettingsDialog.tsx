@@ -6,13 +6,14 @@ interface Props {
   sync: string
   onSync: () => void
   onMarkup: () => void
+  onTrash: () => void
   onClose: () => void
 }
 
 const LOOKS: [Look, string][] = [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]
 
 /** What applies to the whole app, not to one note or course. */
-export function SettingsDialog({ sync, onSync, onMarkup, onClose }: Props) {
+export function SettingsDialog({ sync, onSync, onMarkup, onTrash, onClose }: Props) {
   const ref = useModal()
   const [appearance, setAppearance] = useState(look)
   const go = (action: () => void) => {
@@ -39,6 +40,10 @@ export function SettingsDialog({ sync, onSync, onMarkup, onClose }: Props) {
         <li>
           <div><strong>Sync</strong><p className="hint">{sync || 'Use the same notes on your phone and computer'}</p></div>
           <button className="change" onClick={() => go(onSync)}>{sync ? 'Manage sync' : 'Set up sync'}</button>
+        </li>
+        <li>
+          <div><strong>Deleted notes</strong><p className="hint">Restore them, or delete them permanently</p></div>
+          <button className="change" onClick={() => go(onTrash)}>View deleted</button>
         </li>
       </ul>
       <div className="dialog-actions"><button className="primary" onClick={() => go(() => {})}>Done</button></div>

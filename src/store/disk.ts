@@ -10,6 +10,8 @@ export interface Disk {
   /** Files and folders. Replaces a file already at the destination. */
   move(from: string, to: string): Promise<void>
   remove(path: string): Promise<void>
+  /** A file, or a folder with everything in it. */
+  removeAll(path: string): Promise<void>
   exists(path: string): Promise<boolean>
 }
 
