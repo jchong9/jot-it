@@ -10,7 +10,7 @@ export interface SyncStatus {
   at?: Date
 }
 
-interface Hooks {
+export interface SyncHooks {
   /** Save what is being typed. */
   before: () => Promise<void>
   after: (result: SyncResult) => Promise<void>
@@ -24,7 +24,7 @@ const connection = remembered('github', (saved) => {
 })
 
 export class Syncer {
-  private hooks: Hooks
+  private hooks: SyncHooks
   private settings: GitHubSettings | null = null
   private remote: ReturnType<typeof gitHubFiles> | null = null
   private running: Promise<void> | null = null
@@ -32,7 +32,7 @@ export class Syncer {
   private failing = false
   private timer: ReturnType<typeof setTimeout> | undefined
 
-  constructor(hooks: Hooks) {
+  constructor(hooks: SyncHooks) {
     this.hooks = hooks
     this.use(connection.get())
   }
