@@ -3,16 +3,17 @@
 .touch-only, .phone-only, .backdrop { display: none; }
 @media (hover: none) { .touch-only { display: block; } }
 
-/* Fingers need bigger targets than a mouse, on tablets as well as phones. */
-@media (hover: none) {
-  .sidebar button, .tools button, .menu summary, .menu > div button, .modes button, .back, .bar button, .gaps li > button, .gaps form button,
-  .choices button, .show-rest, .check, .result, .primary, .cm-editor .cm-panel.cm-search :is(button, label), .overview .print, .overview .see-gaps, .dialog-actions button, .arrange-tools button, .table-tools button,
-  .map-tools > input, .map-tools select, .search input, .concept, .zoom button, .standings button, .legend label, .concept-card button,
-  .details .close, .details .source, .details .evidence, .details .same, .tree .branch, .instead,
+/* Fingers need bigger targets than a mouse, on tablets as well as phones. The only list of them. */
+@media (hover: none), (max-width: 760px) {
+  .sidebar button, .list-toggle, .switcher .notes button, .menu summary, .menu > div button, .modes button, .back, .bar button,
+  .tools button, .cm-editor .cm-panel.cm-search :is(button, label), .concept-card button,
+  .primary, .check, .choices button, .show-rest, .instead, .settings .change, .dialog-actions button, .table-tools button, .arrange-tools button,
+  .search input, .result, .gaps li > button, .gaps form button, .overview .print, .overview .see-gaps,
+  .map-tools > input, .map-tools select, .map-tools .relate, .concept, .zoom button, .standings button, .tree .branch,
+  .details .close, .details .source, .details .evidence, .details .same, .relation select,
   .round-top button, .card .source, .practice-setup :is(button, select, summary) { min-height: 44px; }
-  .practice-setup summary { align-content: center; }
-  .sidebar button, .menu summary { align-content: center; }
-  .arrange-list .steps button { min-width: 44px; min-height: 44px; }
+  .sidebar button, .list-toggle, .menu summary, .menu > div button, .practice-setup summary { align-content: center; }
+  .zoom button, .arrange-list .steps button { min-width: 44px; min-height: 44px; }
 }
 
 /* Beside the sidebar there is no room for the map and its details side by side. */
@@ -33,12 +34,9 @@
     padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: calc(6px + env(safe-area-inset-bottom));
   }
   .list-shown .backdrop { display: block; position: fixed; z-index: 10; inset: 0; border-radius: 0; background: var(--veil); }
-  .sidebar button, .menu > div button { min-height: 44px; align-content: center; }
-  .settings .change { min-height: 44px; }
   .settings li { padding: 8px 0; }
   .settings ul { margin: 4px 0 12px; }
   .phone-only { display: revert; }
-  .list-toggle, .menu summary { min-height: 44px; align-content: center; }
   .list-toggle { display: block; flex: none; }
   .app header { padding: 4px 6px; gap: 4px; }
   /* The title is the way to another lecture. */
@@ -49,17 +47,15 @@
   .switcher summary::after { content: ''; position: absolute; right: 8px; bottom: 11px; width: 7px; height: 7px; border: solid var(--pen); border-width: 0 2px 2px 0; rotate: 45deg; }
   .switcher[open] summary::after { bottom: 7px; rotate: 225deg; }
   .switcher > div { inset-inline: 8px; top: calc(52px + env(safe-area-inset-top)); width: auto; max-height: calc(var(--view-height, 100dvh) - 64px); overflow-y: auto; }
-  .switcher .notes button { min-height: 44px; }
   .switcher [aria-current='true'] { background: light-dark(var(--desk), var(--lift)); font-weight: 700; }
   .switcher .new-lecture { bottom: -4px; background: var(--raised); }
-  /* Only problems are worth the room. */
-  .status.saved, .status.saving, .app header h1.switched { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* Left for screen readers. Of the statuses, only problems are worth the room. */
+  .status.saved, .status.saving, .back-to, .app header h1.switched { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .bar { margin-inline: 18px; }
-  .bar button { min-height: 44px; }
 
   /* Tools sit within thumb reach, just above the keyboard. */
   .tools { order: 1; justify-content: space-between; gap: 0; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); background: var(--desk); }
-  .tools button { flex: none; min-height: 44px; min-width: 40px; padding-inline: 5px; }
+  .tools button { flex: none; min-width: 40px; padding-inline: 5px; }
   .tools .touch-only { order: 0; }
   .tools .icon { display: grid; place-items: center; }
   .rest-of-name { display: none; }
@@ -70,27 +66,19 @@
   .page { padding-inline: 22px; }
   .gaps li { flex-wrap: wrap; }
   .gaps .what { flex-basis: 100%; padding: 0; }
-  .gaps li button { min-height: 44px; }
   .gaps li > button { padding-left: 0; margin-right: 12px; }
-  .gaps .open-gap { min-height: 0 !important; padding-block: 9px 4px; }
+  .gaps .open-gap { padding-block: 9px 4px; }
   .overview dd, .overview .points > li { padding-right: 4.5rem; }
   .overview .mixed .points > li { padding-right: 0; }
   .overview .mixed .actions { position: static; margin-left: -6px; }
   .overview .source { min-height: 36px; }
-  .choices button { min-height: 44px; }
-  .show-rest { min-height: 44px; }
-  .overview .print, .overview .see-gaps { min-height: 44px; }
   .arrange-tools { padding-inline: 18px; }
-  .arrange-tools button { min-height: 44px; }
   .arrange-list { padding-inline: 8px; }
   .arrange-list li { min-height: 48px; }
   .arrange-list .grip { width: 44px; padding: 13px 15px; }
-  .arrange-list .steps button { min-width: 44px; min-height: 44px; }
-  .search input, .map-tools > input, .map-tools select { min-height: 44px; }
   .map-tools { padding: 4px 12px 8px; gap: 8px; }
   .map-tools > input, .map-tools select { flex: 1 1 5.5rem; width: auto; min-width: 0; }
   .map-tools .modes { flex-basis: 100%; }
-  .map-tools .relate, .relation select { min-height: 44px; }
   .map-tools .relate span { display: none; }
   /* The chain and what explains it need the room. */
   .relating :is(.map-tools > input, .map-tools select, .relate, .standings) { display: none; }
@@ -100,11 +88,7 @@
   .relation header { padding-top: 6px; }
   .relation h2 { font-size: 1.125rem; }
   .map-tools .modes button { flex: 1; }
-  .details .same, .instead { min-height: 44px; }
-  .details .close, .details .source, .details .evidence, .concept { min-height: 44px; }
-  .zoom button { min-width: 44px; min-height: 44px; }
   .alone { padding-inline: 18px; max-height: 30%; }
-  .legend label, .standings button { min-height: 44px; }
   .standings { padding: 0 12px 6px; gap: 0 2px; }
   .standings button { padding-inline: 6px; gap: 5px; }
   .swatch { width: 16px; }
@@ -115,7 +99,6 @@
   .practice progress { width: calc(100% - 24px); }
   .round-top { padding-block: 4px; }
   .round-top p { padding-left: 6px; }
-  .round-top button, .practice-setup :is(button, select, summary), .card .source { min-height: 44px; }
   /* The buttons stay in one place, within thumb reach. */
   .card-space { flex: 1; padding-block: 12px; }
   .grade { padding-block: 4px calc(12px + env(safe-area-inset-bottom)); }
@@ -123,9 +106,8 @@
   .tree ul ul li::before { height: 26px; }
   .tree .brief { flex-basis: 100%; order: 1; }
   .modes button { min-height: 40px; padding-inline: 10px; }
-  .back { min-height: 44px; margin: 0 8px; }
+  .back { margin: 0 8px; }
   .app header .back { margin-left: 0; }
-  .back-to { display: none; }
   .app header .back + h1 { padding-left: 8px; }
   .in-course { display: block; font-size: 0.8125rem; font-weight: 400; line-height: 1.2; color: var(--soft); overflow: hidden; text-overflow: ellipsis; }
   .manage summary { width: 44px; padding-inline: 0; text-align: center; }
@@ -137,10 +119,8 @@
   .cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul > li { padding-block: 11px; }
   .cm-editor .cm-tooltip.cm-tooltip-autocomplete { max-width: calc(100vw - 16px); }
   .concept-card { max-width: calc(100vw - 32px); }
-  .concept-card button { min-height: 44px; }
 
   dialog { max-height: calc(var(--view-height, 100dvh) - 24px); overflow-y: auto; }
-  .dialog-actions button { min-height: 44px; }
   dialog.table-editor {
     position: fixed; inset: var(--view-top, 0) 0 auto; width: 100%; max-width: none; margin: 0; border: 0; border-radius: 0;
     height: var(--view-height, 100dvh); max-height: none; padding-top: env(safe-area-inset-top);
@@ -149,7 +129,7 @@
   .table-editor .grid { padding-inline: 12px; }
   .table-editor textarea { width: 8.5rem; }
   .table-tools :is(.costs, .shape) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .table-tools button { flex: none; min-height: 44px; }
+  .table-tools button { flex: none; }
   .markup .row { grid-template-columns: 1fr 1fr; gap: 4px 12px; }
   .markup .result-of { grid-column: 1 / -1; padding-left: 0; }
 }

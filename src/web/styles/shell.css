@@ -9,7 +9,7 @@
 .brand span { padding: 0.04em 0.3em; margin-left: -0.3em; border-radius: 0.15em; background: var(--yellow); }
 .first .brand { padding-left: 0.3em; }
 .sidebar button { display: block; width: 100%; text-align: left; overflow-wrap: anywhere; }
-.sidebar svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.sidebar svg { stroke-width: 1.8; }
 .sidebar :is(.to-search, .to-settings, .course) { display: flex; align-items: center; gap: 8px; }
 .sidebar .to-search { margin-bottom: 10px; padding-block: 8px; background: var(--lift); color: var(--soft); font-weight: 600; }
 .sidebar .to-search:hover { background: var(--moved); }
@@ -50,7 +50,6 @@ main { isolation: isolate; display: flex; flex-direction: column; min-width: 0; 
 .status { color: var(--soft); font-size: 0.9375rem; }
 .status.error, .status.conflict { color: var(--red); font-weight: 600; }
 .list-toggle, .switcher { display: none; }
-.list-toggle svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
 .menu { position: relative; }
 .menu summary { cursor: pointer; padding: 6px 10px; border-radius: 4px; list-style: none; color: var(--soft); }

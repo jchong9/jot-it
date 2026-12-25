@@ -1,6 +1,7 @@
 import { type Navigation, TITLES } from '../state/useNavigation.ts'
 import type { Notebook } from '../state/useNotebook.ts'
 import type { Requests } from '../state/useRequests.ts'
+import { Icon } from './Icon.tsx'
 import { ManageMenu } from './ManageMenu.tsx'
 import { Menu } from './Menu.tsx'
 import { NoteList } from './NoteList.tsx'
@@ -19,7 +20,7 @@ export function NoteHeader({ notebook, nav, requests }: Props) {
   return (
     <header className={wholeCourse ? 'whole' : ''}>
       <button className="list-toggle" aria-expanded={listShown} aria-label="Menu" onClick={() => setListShown(!listShown)}>
-        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        <Icon name="menu" size={24} />
       </button>
       {switcher && (
         <Menu
