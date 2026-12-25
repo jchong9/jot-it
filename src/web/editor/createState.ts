@@ -74,7 +74,7 @@ export function createState(text: string, markup: Markup, { onEdit, onLine, onIm
       highlighter,
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({ 'aria-label': 'Note', spellcheck: 'true', autocorrect: 'on', autocapitalize: 'sentences' }),
-      placeholder('Start writing, or choose New lecture to add a heading.'),
+      placeholder('Start writing, or choose New lecture.'),
       EditorView.domEventHandlers({
         paste: (e) => takeImages(e.clipboardData, e),
         drop: (e) => takeImages(e.dataTransfer, e),

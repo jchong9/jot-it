@@ -18,8 +18,6 @@ dialog.markup { width: min(640px, calc(100vw - 32px)); }
 .markup .example { overflow-wrap: anywhere; }
 .markup .problem { font-size: 0.9375rem; }
 
-.markup .check { display: flex; align-items: center; gap: 8px; }
-.markup .check input { width: 18px; height: 18px; accent-color: var(--pen); }
 .markup .hint { color: var(--soft); font-size: 0.9375rem; }
 .markup .reset { margin-right: auto; color: var(--pen); padding-left: 0; }
 
@@ -31,7 +29,8 @@ dialog.settings { width: min(520px, calc(100vw - 32px)); }
 .settings .change { padding-inline: 0; color: var(--pen); font-weight: 600; }
 
 dialog.insert ul { margin: 12px -10px; }
-dialog.insert li button, dialog.insert .file { display: block; width: 100%; min-height: 44px; padding: 8px 10px; text-align: left; font-weight: 400; border-radius: 4px; cursor: pointer; }
+dialog.insert li button, dialog.insert .file { display: block; width: 100%; min-height: 44px; padding: 8px 10px; text-align: left; font-weight: 400; border-radius: 4px; }
+dialog.insert .file { cursor: pointer; }
 dialog.insert .file:hover { background: var(--hover); }
 dialog.insert .file:focus-within { outline: 2px solid var(--pen); }
 dialog.insert strong { display: block; font-weight: 600; }
@@ -54,6 +53,6 @@ dialog.table-editor[open] { display: flex; flex-direction: column; }
 .table-tools { padding: 8px 12px; background: var(--desk); }
 .table-tools :is(.costs, .shape) { display: flex; flex-wrap: wrap; gap: 4px; }
 .table-tools button { min-height: 40px; }
-.table-tools button:disabled { opacity: 0.45; cursor: default; }
 .table-tools .costs > button { background: var(--paper); }
+.table-tools .costs > button:hover { background: var(--moved); }
 .table-tools .costs { margin-bottom: 6px; }

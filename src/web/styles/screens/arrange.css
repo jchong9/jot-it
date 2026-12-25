@@ -2,9 +2,7 @@
 
 .arrange { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .arrange-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 24px 12px 40px; }
-.arrange-tools button:disabled { opacity: 0.45; cursor: default; }
-.arrange-tools .check { display: flex; align-items: center; gap: 8px; margin-left: 8px; font-weight: 400; cursor: pointer; }
-.arrange-tools .check input { width: 18px; height: 18px; accent-color: var(--pen); }
+.arrange-tools .check { margin: 0; }
 .arrange-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 24px 30vh 32px; }
 .arrange-list > .hint { padding: 4px 8px 12px; }
 .arrange-list ol { position: relative; max-width: 46rem; margin: 0; padding: 0; list-style: none; }
@@ -21,5 +19,5 @@
 .arrange-list .grip:active { cursor: grabbing; }
 .arrange-list .steps { flex: none; display: flex; }
 .arrange-list .steps button { min-width: 36px; min-height: 36px; padding: 0; color: var(--soft); font-size: 1.125rem; }
-.arrange-list .steps button:disabled { opacity: 0.3; cursor: default; }
+.arrange-list .steps button:disabled { opacity: 0.3; }
 .arrange-list li.drop { position: absolute; left: 0; right: 0; height: 4px; min-height: 0; margin: -2px 0 0; background: var(--pen); pointer-events: none; }

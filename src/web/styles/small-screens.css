@@ -1,12 +1,12 @@
 /* Touch, tablets and phones. Comes after everything it adjusts. */
 
-.touch-only, .backdrop { display: none; }
+.touch-only, .phone-only, .backdrop { display: none; }
 @media (hover: none) { .touch-only { display: block; } }
 
 /* Fingers need bigger targets than a mouse, on tablets as well as phones. */
 @media (hover: none) {
   .sidebar button, .tools button, .menu summary, .menu > div button, .modes button, .back, .bar button, .gaps li > button, .gaps form button,
-  .choices button, .show-rest, .overview .print, .overview .see-gaps, .dialog-actions button, .arrange-tools button, .table-tools button,
+  .choices button, .show-rest, .check, .result, .primary, .cm-editor .cm-panel.cm-search :is(button, label), .overview .print, .overview .see-gaps, .dialog-actions button, .arrange-tools button, .table-tools button,
   .map-tools > input, .map-tools select, .search input, .concept, .zoom button, .standings button, .legend label, .concept-card button,
   .details .close, .details .source, .details .evidence, .details .same, .tree .branch, .instead,
   .round-top button, .card .source, .practice-setup :is(button, select, summary) { min-height: 44px; }
@@ -34,20 +34,38 @@
   }
   .list-shown .backdrop { display: block; position: fixed; z-index: 10; inset: 0; border-radius: 0; background: var(--veil); }
   .sidebar button, .menu > div button { min-height: 44px; align-content: center; }
-  .sidebar .lecture { align-items: center; }
   .settings .change { min-height: 44px; }
   .settings li { padding: 8px 0; }
   .settings ul { margin: 4px 0 12px; }
+  .phone-only { display: revert; }
   .list-toggle, .menu summary { min-height: 44px; align-content: center; }
-  .list-toggle { display: block; color: var(--pen); font-weight: 600; margin-left: -10px; }
-  .app header { padding: 4px 8px 4px 18px; gap: 8px; }
+  .list-toggle { display: block; flex: none; }
+  .app header { padding: 4px 6px; gap: 4px; }
+  /* The title is the way to another lecture. */
+  .switcher { display: block; position: static; flex: 1; min-width: 0; }
+  .switcher summary { position: relative; width: fit-content; max-width: 100%; padding: 2px 24px 2px 4px; color: var(--ink); line-height: 1.25; }
+  .switcher summary strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .switcher summary .in-course { white-space: nowrap; }
+  .switcher summary::after { content: ''; position: absolute; right: 8px; bottom: 11px; width: 7px; height: 7px; border: solid var(--pen); border-width: 0 2px 2px 0; rotate: 45deg; }
+  .switcher[open] summary::after { bottom: 7px; rotate: 225deg; }
+  .switcher > div { inset-inline: 8px; top: calc(52px + env(safe-area-inset-top)); width: auto; max-height: calc(var(--view-height, 100dvh) - 64px); overflow-y: auto; }
+  .switcher .notes button { min-height: 44px; }
+  .switcher [aria-current='true'] { background: light-dark(var(--desk), var(--lift)); font-weight: 700; }
+  .switcher .new-lecture { bottom: -4px; background: var(--raised); }
+  /* Only problems are worth the room. */
+  .status.saved, .status.saving, .app header h1.switched { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .bar { margin-inline: 18px; }
   .bar button { min-height: 44px; }
 
   /* Tools sit within thumb reach, just above the keyboard. */
-  .tools-place { order: 1; padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); background: var(--desk); }
-  .tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 0 12px; }
-  .tools button { flex: none; min-height: 44px; }
+  .tools { order: 1; justify-content: space-between; gap: 0; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); background: var(--desk); }
+  .tools button { flex: none; min-height: 44px; min-width: 40px; padding-inline: 5px; }
+  .tools .touch-only { order: 0; }
+  .tools .icon { display: grid; place-items: center; }
+  .rest-of-name { display: none; }
+  .tools .primary { flex: 1 0 100%; margin: 2px 0 4px; }
+  .more-tools { display: none; order: -1; flex: 1 0 100%; gap: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--rule); }
+  .more-tools.shown { display: flex; }
   .cm-editor .cm-content, .reading { padding-inline: 22px; }
   .page { padding-inline: 22px; }
   .gaps li { flex-wrap: wrap; }
@@ -55,7 +73,6 @@
   .gaps li button { min-height: 44px; }
   .gaps li > button { padding-left: 0; margin-right: 12px; }
   .gaps .open-gap { min-height: 0 !important; padding-block: 9px 4px; }
-  .app header.whole .status.saved { display: none; }
   .overview dd, .overview .points > li { padding-right: 4.5rem; }
   .overview .mixed .points > li { padding-right: 0; }
   .overview .mixed .actions { position: static; margin-left: -6px; }
@@ -107,11 +124,13 @@
   .tree .brief { flex-basis: 100%; order: 1; }
   .modes button { min-height: 40px; padding-inline: 10px; }
   .back { min-height: 44px; margin: 0 8px; }
+  .app header .back { margin-left: 0; }
+  .back-to { display: none; }
+  .app header .back + h1 { padding-left: 8px; }
   .in-course { display: block; font-size: 0.8125rem; font-weight: 400; line-height: 1.2; color: var(--soft); overflow: hidden; text-overflow: ellipsis; }
-  .menu summary { width: 44px; text-align: center; }
-  .menu summary span { display: none; }
-  .menu summary::before { content: '•••'; letter-spacing: 1px; color: var(--ink); }
-  .tools .later { order: 1; margin: 0 0 0 8px; }
+  .manage summary { width: 44px; padding-inline: 0; text-align: center; }
+  .manage summary span { display: none; }
+  .manage summary::before { content: '•••'; letter-spacing: 1px; color: var(--ink); }
   .add-answer { min-height: 32px; }
   .app header h1 { font-size: 1rem; line-height: 1.25; }
   .status { font-size: 0.875rem; }
@@ -135,9 +154,8 @@
   .markup .result-of { grid-column: 1 / -1; padding-left: 0; }
 }
 @media (max-width: 379px) {
-  /* The note's name matters more than hearing that all is well. */
-  .status.saved, .status.saving { display: none; }
-  .app header { gap: 4px; }
+  .app header { gap: 0; }
+  .tools button { min-width: 36px; padding-inline: 2px; font-size: 0.9375rem; }
   .app header .modes button { padding-inline: 8px; }
   .round-top button { padding-inline: 6px; }
   .zoom button[aria-label] { display: none; } /* pinching does this */

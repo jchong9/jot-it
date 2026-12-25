@@ -4,9 +4,11 @@ import { showCard } from './links.ts'
 /** Without a mouse, focusing brings up the keyboard, so only do that when asked to write. */
 const canFocusFreely = () => matchMedia('(hover: hover)').matches
 
-export function goToLine(view: EditorView, number: number, { write = false, center = false } = {}) {
+/** Moves the cursor to a line, or with `look` only scrolls there. */
+export function goToLine(view: EditorView, number: number, { write = false, center = false, look = false } = {}) {
   const line = view.state.doc.line(Math.min(number, view.state.doc.lines))
-  view.dispatch({ selection: { anchor: line.to },
+  view.dispatch({
+    selection: look ? undefined : { anchor: line.to },
     effects: [showCard.of(null), EditorView.scrollIntoView(line.from, center ? { y: 'center' } : { y: 'start', yMargin: 24 })],
   })
   if (write || canFocusFreely()) view.focus()

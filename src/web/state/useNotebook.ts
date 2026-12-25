@@ -1,5 +1,6 @@
 import { EditorView } from '@codemirror/view'
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { PlacedConcept } from '../../core/parse/concepts.ts'
 import { type Lecture, parseLectures } from '../../core/parse/lectures.ts'
 import { DEFAULT_MARKUP, type Markup } from '../../core/parse/markup.ts'
@@ -19,8 +20,6 @@ import { lastLine, lastOpen, type Open, rememberLine } from './lastPlace.ts'
 export interface NotebookEvents {
   /** A note is in the editor. `line` is where you last were in it. */
   onShown: (line: number) => void
-  /** A note or an empty course has opened. */
-  onOpened: () => void
   onVisit: (concept: PlacedConcept) => void
   onShortName: (long: PlacedConcept, short: string) => void
   onOtherName: (name: string) => void
@@ -92,7 +91,8 @@ export function useNotebook(events: RefObject<NotebookEvents>) {
     }
   }, [])
 
-  const show = useCallback((target: Open, text: string, version: string) => {
+  /** All at once, so the sidebar never lags behind the note, nor the note behind its place in it. */
+  const show = useCallback((target: Open, text: string, version: string) => flushSync(() => {
     saver.current?.dispose()
     const mine = new Saver(
       version,
@@ -142,7 +142,7 @@ export function useNotebook(events: RefObject<NotebookEvents>) {
     lastOpen.set(target)
     setLine(last)
     events.current.onShown(last)
-  }, [takeIn, addImages])
+  }), [takeIn, addImages])
 
   /** Unsaved text must reach the disk before anything replaces the editor. */
   const settle = useCallback(async () => {
@@ -169,7 +169,6 @@ export function useNotebook(events: RefObject<NotebookEvents>) {
         show(target, text, version)
       }
       setProblem('')
-      events.current.onOpened()
     } catch (e) {
       setProblem((e as Error).message)
       throw e

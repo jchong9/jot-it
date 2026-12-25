@@ -21,7 +21,7 @@ test('write on a phone', async ({ page }, info) => {
   await type('Hashing')
   await type('\n')
   await type('Hash table')
-  await tools.getByRole('button', { name: 'Definition' }).tap()
+  await tools.getByRole('button', { name: 'Define' }).tap()
   await expect(note).toBeFocused() // or the keyboard would close
   await type('maps keys to values\n- fast lookup\naverage case')
   await tools.getByRole('button', { name: 'Indent' }).tap()
@@ -32,7 +32,7 @@ test('write on a phone', async ({ page }, info) => {
   await type('Compare a ')
   await expect(note.locator('.block-definition').nth(2)).toHaveText(/^\s+- average case$/)
 
-  await tools.getByRole('button', { name: 'Link concept' }).tap()
+  await tools.getByRole('button', { name: 'Link' }).tap()
   await page.waitForTimeout(100) // the list ignores choices made just as it opens
   await page.getByRole('option', { name: /Hash table/ }).tap()
   await expect(note).toContainText('Compare a [[Hash table]]')
@@ -50,12 +50,8 @@ test('write on a phone', async ({ page }, info) => {
   await expect(page.getByRole('status').filter({ hasText: /^Saved$/ })).toBeVisible()
 
   // Fill in a table without typing any Markdown.
-  await expect(tools.getByRole('button', { name: 'Arrange' })).not.toBeInViewport()
-  const more = page.getByRole('button', { name: 'More tools' })
-  for (let i = 0; i < 8 && await more.isVisible(); i++) { await more.tap(); await page.waitForTimeout(500) }
-  await expect(more).toBeHidden() // everything has been shown
-  await expect(tools.getByRole('button', { name: 'Arrange' })).toBeInViewport({ ratio: 1 })
-  await expect(page.getByRole('button', { name: 'Previous tools' })).toBeVisible()
+  await tools.getByRole('button', { name: 'More tools' }).tap()
+  await expect(tools.getByRole('button', { name: 'Heading' })).toBeInViewport({ ratio: 1 })
   await tools.getByRole('button', { name: 'Insert' }).tap()
   await page.getByRole('button', { name: /^Table/ }).tap()
   const grid = page.getByRole('dialog', { name: 'Table' })
@@ -75,7 +71,8 @@ test('write on a phone', async ({ page }, info) => {
 
   // Arrange by dragging with a finger.
   await page.setViewportSize({ width, height: 660 })
-  await tools.getByRole('button', { name: 'Arrange' }).tap()
+  await page.getByLabel('Manage').tap()
+  await page.getByRole('button', { name: 'Arrange' }).tap()
   const items = page.getByRole('listitem').filter({ has: page.locator('.grip') })
   await expect(items).toHaveCount(4)
   await expect(items.nth(3)).toContainText('Compare a')
@@ -102,8 +99,10 @@ test('write on a phone', async ({ page }, info) => {
     await expect(page.locator({ Overview: '.overview dt', Map: '.map-body .concept, .canvas canvas', Gaps: '.gaps' }[name]!).first()).toBeVisible()
     if (shots) await page.screenshot({ path: `${shots}/phone-${name.split(' ').at(-1)!.toLowerCase()}-${info.project.name}.png` })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    await expect(page.getByRole('button', { name: /^(Write|Read)$/ })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Back to Hashing' })).toBeInViewport({ ratio: 1 })
   }
-  await page.getByRole('button', { name: 'Write', exact: true }).tap()
+  await page.getByRole('button', { name: 'Back to Hashing' }).tap()
   await page.setViewportSize({ width, height: 380 })
 
   // The space left above an open keyboard still fits the note and the tools.
@@ -111,10 +110,39 @@ test('write on a phone', async ({ page }, info) => {
   await expect(tools).toBeInViewport({ ratio: 1 })
   await expect(note).toBeInViewport()
   for (const button of await tools.getByRole('button').all()) {
-    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    const box = (await button.boundingBox())!
+    expect(box.height).toBeGreaterThanOrEqual(44)
+    expect(box.x + box.width).toBeLessThanOrEqual(width) // no scrolling sideways
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   expect(errors).toEqual([])
+})
+
+test('change and add lectures from the title', async ({ page, notesDir }) => {
+  await cp('samples/CS 240 Data structures', join(notesDir, 'CS 240'), { recursive: true })
+  await page.goto('/')
+  const note = page.getByRole('textbox', { name: 'Note', exact: true })
+  const title = page.getByLabel('Change lecture')
+  const menu = page.locator('.switcher')
+  await expect(title).toContainText('1 Running time')
+  await title.tap()
+  await menu.getByRole('button', { name: '4 Heaps' }).tap()
+  await expect(title).toContainText('4 Heaps')
+  await expect(note.getByText('Lecture 4: Heaps')).toBeInViewport()
+  await expect(menu.getByRole('button', { name: '4 Heaps' })).toBeHidden()
+
+  // It keeps you reading, but a new lecture is for writing.
+  await page.getByRole('button', { name: 'Read', exact: true }).tap()
+  await title.tap()
+  await menu.getByRole('button', { name: '2 Hashing' }).tap()
+  await expect(page.locator('.reading').getByText('Lecture 2: Hashing')).toBeInViewport()
+  await title.tap()
+  await expect(menu.getByRole('button', { name: 'New lecture' })).toBeInViewport({ ratio: 1 })
+  await menu.getByRole('button', { name: 'New lecture' }).tap()
+  await expect(note).toBeFocused()
+  await page.keyboard.type('Tries', { delay: 40 })
+  await expect(title).toContainText('6 Tries')
+  await expect(note.getByText('Lecture 6: Tries')).toBeInViewport()
 })
 
 test('relate two concepts on a phone', async ({ page, notesDir }) => {
@@ -129,4 +157,24 @@ test('relate two concepts on a phone', async ({ page, notesDir }) => {
   await expect(page.locator('.canvas')).toBeInViewport({ ratio: 0.9 })
   await expect(page.locator('.chain .evidence').first()).toBeInViewport() // without scrolling
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test('choose a course and then a lecture from the menu', async ({ page, notesDir }) => {
+  for (const c of ['CS 240 Data structures', 'MATH 135 Proofs']) await cp(`samples/${c}`, join(notesDir, c), { recursive: true })
+  await page.goto('/')
+  const menu = page.getByRole('navigation')
+  await page.getByRole('button', { name: 'Menu', exact: true }).tap()
+  const math = menu.getByRole('button', { name: 'MATH 135 Proofs' })
+  await math.tap()
+  await expect(math).toHaveAttribute('aria-expanded', 'true')
+  await expect(math).toBeInViewport({ ratio: 1 }) // the menu is still open
+  await menu.locator('.lecture').nth(1).tap()
+  await expect(menu).toBeHidden()
+  await expect(page.getByLabel('Change lecture')).toContainText('MATH 135 Proofs')
+
+  await page.getByRole('button', { name: 'Menu', exact: true }).tap()
+  await menu.getByRole('button', { name: 'Search', exact: true }).tap()
+  await expect(page.getByRole('button', { name: 'Read', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: /^Back to/ }).tap()
+  await expect(page.getByLabel('Change lecture')).toContainText('MATH 135 Proofs')
 })

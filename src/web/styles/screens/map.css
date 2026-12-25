@@ -11,9 +11,7 @@ p.standings { padding-left: 40px; }
 .standings [aria-pressed='true'] .number { color: inherit; }
 .swatch { width: 20px; height: 14px; border-radius: 3px; background: var(--blue); }
 .legend { position: absolute; left: 12px; bottom: 12px; padding: 6px 10px; background: var(--paper); border-radius: 4px; font-size: 0.9375rem; }
-.legend p, .legend label { display: flex; align-items: center; gap: 8px; font-weight: 400; }
-.legend label { cursor: pointer; }
-.legend input { width: 18px; height: 18px; accent-color: var(--pen); }
+.legend p { display: flex; align-items: center; gap: 8px; }
 .legend .line { width: 26px; border-top: 2px solid var(--join); }
 .legend .dashed { border-top-style: dashed; }
 .web > .legend { position: static; padding-left: 40px; }

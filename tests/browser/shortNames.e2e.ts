@@ -55,7 +55,7 @@ test('notes open where you left them, and a deletion can be undone', async ({ pa
   await page.reload()
   await expect(heading('Alpha two')).toBeInViewport()
 
-  await page.locator('.menu summary').click()
+  await page.getByLabel('Manage').click()
   await button('Delete course').click()
   await page.getByRole('dialog').getByRole('button', { name: 'Delete course' }).click()
   await expect(page.getByText('Deleted “A”.')).toBeVisible()

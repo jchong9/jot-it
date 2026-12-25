@@ -7,13 +7,12 @@
 .practice-setup .choices { margin-top: 0; }
 .practice-setup .modes { width: fit-content; }
 .practice-setup .primary { font-size: 1.125rem; padding: 10px 18px; }
-.practice-setup button:disabled { opacity: 0.45; cursor: default; }
 .practice-setup dl { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 14px 0 0; }
 .practice-setup dl > div { display: flex; gap: 8px; }
 .practice-setup dt { color: var(--soft); }
 .practice-setup dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 .practice-setup .ready .hint { margin-top: 10px; }
-.practice-setup summary { padding: 6px 0; cursor: pointer; color: var(--soft); }
+.practice-setup summary { padding: 6px 0; color: var(--soft); }
 .practice-setup details li button { padding-inline: 0; text-align: left; overflow-wrap: anywhere; }
 .practice-setup details li button:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
 .practice-setup .samples { display: grid; gap: 8px; margin-top: 12px; }

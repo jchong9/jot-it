@@ -1,6 +1,8 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { type Navigation, STUDY_SCREENS, type StudyScreen } from '../state/useNavigation.ts'
 import type { Notebook } from '../state/useNotebook.ts'
 import type { Requests } from '../state/useRequests.ts'
+import { NoteList } from './NoteList.tsx'
 
 interface Props {
   notebook: Notebook
@@ -11,31 +13,64 @@ interface Props {
 }
 
 /** Courses, their study screens, and the notes and lectures in the open one. */
-export function Sidebar({ notebook: { courses, open, lectures, openNote, openFirst, refresh }, nav, requests, gapCount, onSettings }: Props) {
-  const { screen, setScreen, wholeCourse, setCameFrom, current, setListShown, jumpTo, goWide } = nav
+export function Sidebar({ notebook, nav, requests, gapCount, onSettings }: Props) {
+  const { courses, open, openFirst, refresh } = notebook
+  const { screen, setScreen, setCameFrom, listShown, setListShown, goWide, search } = nav
+  /** The open course, when its list has been put away. */
+  const [folded, setFolded] = useState<string | null>(null)
+  const shelf = useRef<HTMLDivElement>(null)
+
+  /** Where each course was when one was chosen. */
+  const before = useRef<Map<Element, number> | null>(null)
+  const shown = open && folded !== open.course ? open.course : null
+
+  // Opening one course closes another. Keep the chosen one in view, and slide them all from where they were.
+  useLayoutEffect(() => {
+    const course = shelf.current?.querySelector('.course[aria-expanded="true"]')
+    course?.parentElement!.scrollIntoView({ block: 'nearest' })
+    course?.scrollIntoView({ block: 'nearest' })
+    if (before.current && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const timing = { duration: 180, easing: 'ease-out' }
+      for (const [row, top] of before.current) {
+        const by = top - row.getBoundingClientRect().top
+        if (by) row.animate([{ transform: `translateY(${by}px)` }, { transform: 'none' }], timing)
+      }
+      shelf.current?.querySelector('.inside')?.animate([{ opacity: 0 }, { opacity: 1 }], timing)
+    }
+    before.current = null
+  }, [shown])
+  useLayoutEffect(() => {
+    if (listShown) shelf.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' })
+  }, [listShown])
+
+  function choose(course: string) {
+    before.current = new Map([...shelf.current!.querySelectorAll('.courses > li, .new-course')].map((row) => [row, row.getBoundingClientRect().top]))
+    if (course === open?.course) return setFolded(folded === course ? null : course)
+    setCameFrom(null)
+    if (screen === 'search') setScreen('write')
+    void openFirst(courses!, course).then(() => { setFolded(null); return refresh() }).catch(() => {})
+  }
+
   return (
     <nav aria-label="Courses" className="sidebar">
       <p className="brand"><span>Jot It</span></p>
-      <button className="to-search" aria-current={screen === 'search' ? 'true' : undefined} onClick={() => goWide('search')}>Search</button>
-      <div className="shelf">
+      <button className="to-search" aria-current={screen === 'search' ? 'true' : undefined} onClick={search}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5.5 5.5" /></svg>
+        Search
+      </button>
+      <div className="shelf" ref={shelf}>
         <ul className="courses">
           {courses?.map((course) => {
             const isOpen = course.name === open?.course
+            const unfolded = course.name === shown
             return (
               <li key={course.name}>
-                <button
-                  className="course" aria-expanded={isOpen}
-                  onClick={() => {
-                    if (isOpen) return
-                    setCameFrom(null)
-                    if (screen === 'search') setScreen('write')
-                    void openFirst(courses, course.name).then(refresh).catch(() => {})
-                  }}
-                >
-                  {course.name}
+                <button className="course" aria-expanded={unfolded} aria-current={isOpen && !unfolded ? 'true' : undefined} onClick={() => choose(course.name)}>
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+                  <span>{course.name}</span>
                 </button>
-                {isOpen && (
-                  <>
+                {unfolded && (
+                  <div className="inside">
                     {course.notes.length > 0 && (
                       <div className="study" role="group" aria-label={`Study ${course.name}`}>
                         {(Object.keys(STUDY_SCREENS) as StudyScreen[]).map((s) => (
@@ -45,54 +80,15 @@ export function Sidebar({ notebook: { courses, open, lectures, openNote, openFir
                         ))}
                       </div>
                     )}
-                    <ul className="notes">
-                      {course.notes.map((note) => {
-                        const active = note.name === open.note
-                        const items = active ? lectures : note.lectures
-                        return (
-                          <li key={note.name}>
-                            <button
-                              className="note" aria-current={active && !current && !wholeCourse ? 'true' : undefined}
-                              onClick={() => active
-                                ? (setListShown(false), jumpTo(1))
-                                : void openNote({ course: course.name, note: note.name }).then(() => { if (wholeCourse) setScreen('write'); setCameFrom(null); return refresh() }).catch(() => {})}
-                            >
-                              {note.name}
-                            </button>
-                            {items.length > 0 && (
-                              <ul className="lectures">
-                                {items.map((l) => (
-                                  <li key={l.line}>
-                                    <button
-                                      className="lecture" title={l.date ?? undefined}
-                                      aria-current={active && l === current && !wholeCourse ? 'true' : undefined}
-                                      onClick={() => {
-                                        const go = () => jumpTo(l.line)
-                                        setListShown(false)
-                                        if (active) return go()
-                                        void openNote({ course: course.name, note: note.name })
-                                          .then(() => { go(); return refresh() }).catch(() => {})
-                                      }}
-                                    >
-                                      <span className="number">{l.number}</span>
-                                      <span>{l.title}</span>
-                                    </button>
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                          </li>
-                        )
-                      })}
-                    </ul>
-                    <button className="quiet" onClick={() => requests.newNote(course.name)}>Add a note</button>
-                  </>
+                    <NoteList notebook={notebook} nav={nav} course={course} />
+                    <button className="add quiet" onClick={() => { setListShown(false); requests.newNote(course.name) }}>Add a note</button>
+                  </div>
                 )}
               </li>
             )
           })}
         </ul>
-        {courses && <button className="new-course" onClick={requests.newCourse}>New course</button>}
+        {courses && <button className="add new-course" onClick={() => { setListShown(false); requests.newCourse() }}>New course</button>}
       </div>
       <button className="to-settings" onClick={() => { setListShown(false); onSettings() }}>
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">

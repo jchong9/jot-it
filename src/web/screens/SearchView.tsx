@@ -12,9 +12,10 @@ interface Props {
   query: string
   onQuery: (query: string) => void
   onOpen: (course: string, found: Found) => void
+  onClose: () => void
 }
 
-export function SearchView({ library, markup, query, onQuery, onOpen }: Props) {
+export function SearchView({ library, markup, query, onQuery, onOpen, onClose }: Props) {
   const page = useRef<HTMLDivElement>(null)
   const [full, setFull] = useState<Set<string>>(new Set())
   const wanted = useDeferredValue(query)
@@ -42,6 +43,7 @@ export function SearchView({ library, markup, query, onQuery, onOpen }: Props) {
         <input
           type="search" aria-label="Search all your notes" placeholder="Search all your notes" autoFocus onFocus={(e) => e.target.select()} autoComplete="off" enterKeyHint="search"
           value={query} onChange={(e) => { onQuery(e.target.value); setFull(new Set()) }}
+          onKeyDown={(e) => { if (e.key === 'Escape' && !query) onClose() }} // with words in it, Escape clears them
         />
       </form>
       <p className="hint" role="status">

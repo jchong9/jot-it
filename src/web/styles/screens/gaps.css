@@ -3,8 +3,7 @@
 .page { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 24px 30vh 40px; }
 .page:focus { outline: none; }
 .gaps > * { max-width: 46rem; }
-.gaps .check { margin-top: 28px; display: flex; align-items: center; gap: 8px; font-weight: 400; cursor: pointer; }
-.gaps .check input { flex: none; width: 18px; height: 18px; accent-color: var(--pen); }
+.gaps .check { margin-top: 28px; }
 .gaps h2 { margin: 24px 0 4px; font-size: 1.1875rem; font-weight: 750; }
 .gaps section:first-child h2 { margin-top: 8px; }
 .gaps li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 9px 0; border-bottom: 1px solid var(--line); }
@@ -18,4 +17,4 @@
 .gaps li button { flex: none; }
 .gaps .all-clear { margin-top: 24px; font-size: 1.125rem; }
 .gaps details { margin-top: 32px; }
-.gaps summary { padding: 6px 0; cursor: pointer; color: var(--soft); }
+.gaps summary { padding: 6px 0; color: var(--soft); }

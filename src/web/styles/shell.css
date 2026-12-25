@@ -2,31 +2,46 @@
 
 .app { display: grid; grid-template-columns: 272px minmax(0, 1fr); height: 100dvh; }
 
-/* The open lecture is a divider tab: it joins the page beside it. */
-.sidebar { display: flex; flex-direction: column; min-height: 0; background: var(--desk); padding: 16px 0 10px 14px; }
-.shelf { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 0 18px 4px; margin-left: -4px; }
+.sidebar { display: flex; flex-direction: column; min-height: 0; background: var(--desk); padding: 16px 10px 10px; }
+.shelf { flex: 1; min-height: 0; overflow-y: auto; margin-inline: -4px; padding: 4px 4px 18px; /* room for the focus outline */ scrollbar-width: thin; scrollbar-gutter: stable; /* so rows keep their width */ }
 /* The name, as you would mark it in your notes. */
 .brand { padding: 0 10px 10px; font-size: 1.375rem; font-weight: 750; letter-spacing: -0.012em; line-height: 1.3; }
 .brand span { padding: 0.04em 0.3em; margin-left: -0.3em; border-radius: 0.15em; background: var(--yellow); }
 .first .brand { padding-left: 0.3em; }
-.sidebar .to-settings { display: flex; align-items: center; gap: 8px; flex: none; border-top: 1px solid var(--rule); border-radius: 0; padding-block: 9px; color: var(--soft); font-weight: 600; }
-.to-settings svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
-.sidebar .study { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px 14px 12px 10px; }
-.sidebar .study button { padding-inline: 10px; border-radius: 4px; background: var(--lift); white-space: nowrap; }
-.sidebar .study button:hover { background: var(--moved); }
-.sidebar .study [aria-current='true'], .sidebar .study [aria-current='true']:hover { background: var(--pen); color: var(--on-pen); font-weight: 600; }
-.sidebar .study [aria-current='true'] .count { color: light-dark(#1b2340, #e6eaf4); }
-.sidebar button { display: block; width: 100%; text-align: left; border-radius: 4px 0 0 4px; overflow-wrap: anywhere; }
-.sidebar .course { font-size: 1.125rem; font-weight: 700; }
-.courses > li { margin-bottom: 8px; }
-.sidebar .note { font-weight: 600; }
-.sidebar .lecture { display: grid; grid-template-columns: 1.75rem 1fr; padding-block: 5px; }
-.number { color: var(--soft); font-variant-numeric: tabular-nums; }
-.sidebar [aria-current='true'] { background: var(--paper); }
-.sidebar .quiet { color: var(--soft); }
-.sidebar .new-course { margin-top: 12px; color: var(--pen); font-weight: 600; }
+.sidebar button { display: block; width: 100%; text-align: left; overflow-wrap: anywhere; }
+.sidebar svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.sidebar :is(.to-search, .to-settings, .course) { display: flex; align-items: center; gap: 8px; }
+.sidebar .to-search { margin-bottom: 10px; padding-block: 8px; background: var(--lift); color: var(--soft); font-weight: 600; }
+.sidebar .to-search:hover { background: var(--moved); }
+.sidebar .to-settings { flex: none; border-top: 1px solid var(--rule); border-radius: 0; padding-block: 9px; color: var(--soft); font-weight: 600; }
 
-.sidebar .to-search { margin-bottom: 12px; font-weight: 600; color: var(--pen); }
+/* The arrow says a course opens; the line down from it holds what is inside. */
+.courses > li { margin-bottom: 2px; background: var(--desk); } /* they slide over each other */
+.sidebar .course { padding-left: 4px; font-weight: 700; line-height: 1.3; }
+.course svg { color: var(--soft); stroke-width: 2.4; transition: rotate 0.15s; }
+.course[aria-expanded='true'] svg { rotate: 90deg; }
+@media (prefers-reduced-motion: reduce) { .course svg { transition: none; } .sidebar .count { animation: none; } }
+.inside { margin: 8px 0 12px 13px; padding-left: 10px; border-left: 2px solid var(--rule); }
+.sidebar .study { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding-bottom: 8px; }
+.sidebar .study button { background: var(--lift); white-space: nowrap; }
+.sidebar .study button:hover { background: var(--moved); }
+.sidebar [aria-current='true'], .sidebar .to-search[aria-current='true'] { background: var(--paper); color: var(--ink); }
+.sidebar .study [aria-current='true'], .sidebar .study [aria-current='true']:hover { background: var(--pen); color: var(--on-pen); font-weight: 600; }
+.sidebar .count { animation: appear 0.18s; }
+@keyframes appear { from { opacity: 0; } }
+.sidebar .study [aria-current='true'] .count { color: light-dark(#1b2340, #e6eaf4); }
+:is(.sidebar, .switcher) .note { font-weight: 600; }
+:is(.sidebar, .switcher) :is(.lecture, .add) { display: grid; grid-template-columns: 1.75rem 1fr; align-items: center; padding-block: 5px; }
+.number { color: var(--soft); font-variant-numeric: tabular-nums; }
+.add { color: var(--pen); font-weight: 600; }
+.add::before { content: ''; width: 12px; height: 12px; background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat, linear-gradient(currentColor 0 0) center / 2px 100% no-repeat; }
+.sidebar .quiet { color: var(--soft); font-weight: 400; }
+.sidebar .new-course { margin-top: 8px; padding-left: 8px; grid-template-columns: 24px 1fr; }
+/* Stays in reach however long the list is. */
+.new-lecture { position: sticky; bottom: 0; background: var(--desk); }
+.sidebar .new-lecture { bottom: -18px; } /* the list's own padding */
+.sidebar .new-lecture:hover { background: var(--moved); }
+
 .count { display: inline-block; min-width: 1.5em; margin-left: 4px; padding: 0 0.4em; border-radius: 0.75em; background: var(--orange); text-align: center; font-size: 0.875rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 
 main { isolation: isolate; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
@@ -34,7 +49,8 @@ main { isolation: isolate; display: flex; flex-direction: column; min-width: 0; 
 .app header h1 { flex: 1; min-width: 0; font-size: 1.0625rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .status { color: var(--soft); font-size: 0.9375rem; }
 .status.error, .status.conflict { color: var(--red); font-weight: 600; }
-.list-toggle { display: none; }
+.list-toggle, .switcher { display: none; }
+.list-toggle svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
 .menu { position: relative; }
 .menu summary { cursor: pointer; padding: 6px 10px; border-radius: 4px; list-style: none; color: var(--soft); }
@@ -61,6 +77,11 @@ main { isolation: isolate; display: flex; flex-direction: column; min-width: 0; 
 .modes button:hover { color: var(--ink); }
 .modes [aria-pressed='true'] { background: var(--paper); color: var(--ink); }
 .back { align-self: flex-start; margin: 0 24px 4px 30px; color: var(--pen); font-weight: 600; }
+
+header .back + h1 { padding-left: 12px; border-left: 1px solid var(--rule); }
+.whole .back { max-width: 55%; }
+header .back { flex: 0 1 auto; min-width: 0; margin: 0 auto 0 -10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.back::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border: solid; border-width: 0 0 2px 2px; rotate: 45deg; translate: 2px -1px; }
 
 .empty { padding: 48px 40px; display: grid; gap: 14px; justify-items: start; }
 .first { min-height: 100dvh; justify-content: center; padding: 32px max(24px, 14vw); background: var(--desk); }

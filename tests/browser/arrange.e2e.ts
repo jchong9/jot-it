@@ -27,6 +27,7 @@ test('add headings and rearrange notes', async ({ page, notesDir }) => {
   await heading.click() // lectures stay lectures
   await expect(note).toContainText('# Lecture 2: Trees')
 
+  await page.getByLabel('Manage').click()
   await page.getByRole('button', { name: 'Arrange' }).click()
   await expect(items).toHaveCount(8)
   if (shots) await page.screenshot({ path: `${shots}/arrange.png` })

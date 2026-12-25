@@ -50,7 +50,6 @@ export function App() {
 
   events.current = {
     onShown: nav.arrived,
-    onOpened: () => setListShown(false),
     onVisit: nav.visit,
     onShortName: requests.giveShortName,
     onOtherName: requests.askWhichConcept,
@@ -87,10 +86,10 @@ export function App() {
       <main>
         <NoteHeader notebook={notebook} nav={nav} requests={requests} />
         <Notices notebook={notebook} requests={requests} onSync={() => setPanel('sync')} />
-        {cameFrom && open?.note && moves === null && <button className="back" onClick={goBack}>Back to {cameFrom}</button>}
+        {cameFrom && open?.note && screen !== 'search' && moves === null && <button className="back" onClick={goBack}>Back to {cameFrom}</button>}
         {/* Always on the page, so the editor keeps its cursor and undo history. */}
         <div className="writing" hidden={!open?.note || screen !== 'write' || moves !== null}>
-          <WriteTools notebook={notebook} onInsert={() => setPanel('insert')} onArrange={() => setMoves(0)} />
+          <WriteTools notebook={notebook} onNewLecture={nav.newLecture} onInsert={() => setPanel('insert')} />
           <div className="editor" ref={notebook.mount} />
         </div>
         {open?.note && moves !== null && (
@@ -117,7 +116,7 @@ export function App() {
         {screen === 'search' && (
           <SearchView
             library={library} markup={markup} query={query} onQuery={setQuery}
-            onOpen={(course, found) => openFrom('search', found, course)}
+            onOpen={(course, found) => openFrom('search', found, course)} onClose={nav.leaveWide}
           />
         )}
         {open && !open.note && screen !== 'search' && (
