@@ -10,6 +10,7 @@ import { api, type CourseSummary } from '../data/api.ts'
 import { ConflictError, Saver, type SaveState } from '../data/saver.ts'
 import { Syncer, type SyncStatus } from '../data/syncer.ts'
 import { setElsewhere, setMarkup as setEditorMarkup } from '../editor/analysis.ts'
+import { type Applied, appliedAt } from '../editor/applied.ts'
 import { rearrange, replaceText } from '../editor/changes.ts'
 import { insertBlock } from '../editor/commands.ts'
 import { createState } from '../editor/createState.ts'
@@ -35,6 +36,8 @@ export function useNotebook(events: RefObject<NotebookEvents>) {
   const [text, setText] = useState('')
   const [lectures, setLectures] = useState<Lecture[]>([])
   const [line, setLine] = useState(1)
+  /** What the tools have already done where the cursor is. */
+  const [applied, setApplied] = useState<Applied[]>([])
   const [saveState, setSaveState] = useState<SaveState>('saved')
   const [syncStatus, setSyncStatus] = useState<SyncStatus>({ state: 'off' })
   const [problem, setProblem] = useState('')
@@ -91,6 +94,8 @@ export function useNotebook(events: RefObject<NotebookEvents>) {
     }
   }, [])
 
+  const showApplied = useCallback((next: Applied[]) => setApplied((old) => (old.join() === next.join() ? old : next)), [])
+
   /** All at once, so the sidebar never lags behind the note, nor the note behind its place in it. */
   const show = useCallback((target: Open, text: string, version: string) => flushSync(() => {
     saver.current?.dispose()
@@ -133,16 +138,18 @@ export function useNotebook(events: RefObject<NotebookEvents>) {
         setLine(at)
         rememberLine(target, at)
       },
+      onApplied: showApplied,
       onVisit: (concept) => events.current.onVisit(concept),
       onShortName: (long, short) => events.current.onShortName(long, short),
       onOtherName: (name) => events.current.onOtherName(name),
       onImages: (files) => void addImages(files),
       onTable: (at) => events.current.onTable(at),
     }))
+    if (view.current) showApplied(appliedAt(view.current.state))
     lastOpen.set(target)
     setLine(last)
     events.current.onShown(last)
-  }), [takeIn, addImages])
+  }), [takeIn, addImages, showApplied])
 
   /** Unsaved text must reach the disk before anything replaces the editor. */
   const settle = useCallback(async () => {
@@ -310,7 +317,7 @@ export function useNotebook(events: RefObject<NotebookEvents>) {
   }
 
   return {
-    courses, open, text, lectures, line, setLine, saveState, syncStatus, problem, setProblem, markup, view, syncer,
+    courses, open, text, lectures, line, setLine, applied, saveState, syncStatus, problem, setProblem, markup, view, syncer,
     mount, refresh, settle, openNote, openFirst, editNote, addImages, loadImage, settleConflict, saveMarkup,
   }
 }

@@ -5,6 +5,7 @@ import { definitionSpot } from '../../core/edit/edits.ts'
 import { partOf } from '../../core/parse/blocks.ts'
 import { classifyLine, isUnfinished, markLine, toggleMarker } from '../../core/parse/markup.ts'
 import { markupFacet } from './analysis.ts'
+import { linkAt } from './applied.ts'
 
 export function markLines(view: EditorView, kind: 'key' | 'question') {
   const { state } = view
@@ -85,13 +86,18 @@ export function defineBelow(view: EditorView, number: number, name: string) {
   view.focus()
 }
 
-export function insertDefinition(view: EditorView) {
+/** Makes the line a definition, or takes the marker out and leaves the cursor there, so pressing again puts it back. */
+export function toggleDefinition(view: EditorView) {
   const { state } = view
   const markup = state.facet(markupFacet)
   const { from, to } = state.selection.main
   const line = state.doc.lineAt(from)
   if (classifyLine(line.text, markup) === 'definition') {
-    view.dispatch({ selection: { anchor: line.to } })
+    const marks = markLine(line.text, markup)
+    const start = line.from + marks.find((m) => m.type === 'definition')!.to
+    const marker = line.from + marks.find((m) => m.type === 'symbol')!.to
+    const end = marker + /^\s*/.exec(state.sliceDoc(marker, line.to))![0].length
+    view.dispatch({ changes: { from: start, to: end, insert: ' ' }, selection: { anchor: start + 1 } })
   } else {
     const at = Math.min(to, line.to) // with several lines selected, the first holds the term
     const before = state.sliceDoc(line.from, at)
@@ -106,8 +112,15 @@ export function insertDefinition(view: EditorView) {
   return true
 }
 
-export function insertLink(view: EditorView) {
+/** Links the selected text or starts a link, or turns the link the cursor is in back into plain text. */
+export function toggleLink(view: EditorView) {
   const { linkOpen, linkClose } = view.state.facet(markupFacet)
+  const link = linkAt(view.state)
+  if (link) {
+    view.dispatch({ changes: [{ from: link.from, to: link.from + linkOpen.length }, { from: link.to - linkClose.length, to: link.to }] })
+    view.focus()
+    return true
+  }
   const shift = linkOpen.length
   view.dispatch(view.state.changeByRange((r) => ({
     changes: [{ from: r.from, insert: linkOpen }, { from: r.to, insert: linkClose }],

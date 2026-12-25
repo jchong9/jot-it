@@ -9,6 +9,7 @@ import { drawSelection, EditorView, keymap, placeholder, tooltips } from '@codem
 import type { Markup } from '../../core/parse/markup.ts'
 import { analysis, elsewhereFacet, elsewhereSlot, markupFacet, markupSlot } from './analysis.ts'
 import { answerNext } from './answers.ts'
+import { type Applied, appliedAt } from './applied.ts'
 import { fromElsewhere } from './changes.ts'
 import { leaveHeading } from './commands.ts'
 import { highlighter, textStyle } from './highlight.ts'
@@ -18,12 +19,14 @@ import { tablePreviews } from './tables.ts'
 interface Handlers extends CardActions {
   onEdit: (text: string) => void
   onLine: (line: number) => void
+  /** The cursor moved or its line changed. */
+  onApplied: (applied: Applied[]) => void
   onImages: (files: File[]) => void
   /** A table was tapped. */
   onTable: (at: number) => void
 }
 
-export function createState(text: string, markup: Markup, { onEdit, onLine, onImages, onTable, ...card }: Handlers) {
+export function createState(text: string, markup: Markup, { onEdit, onLine, onApplied, onImages, onTable, ...card }: Handlers) {
   const takeImages = (data: DataTransfer | null, e: Event) => {
     const images = [...(data?.files ?? [])].filter((f) => f.type.startsWith('image/'))
     if (!images.length) return false
@@ -82,6 +85,7 @@ export function createState(text: string, markup: Markup, { onEdit, onLine, onIm
       EditorView.updateListener.of((u) => {
         if (u.docChanged && !u.transactions.some((t) => t.annotation(fromElsewhere))) onEdit(u.state.doc.toString())
         if (u.docChanged || u.selectionSet) onLine(u.state.doc.lineAt(u.state.selection.main.head).number)
+        if (u.docChanged || u.selectionSet || u.startState.facet(markupFacet) !== u.state.facet(markupFacet)) onApplied(appliedAt(u.state))
       }),
     ],
   })

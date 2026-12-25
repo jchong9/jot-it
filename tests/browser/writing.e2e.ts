@@ -1,5 +1,5 @@
 import { expect, test } from './fixture.ts'
-import { readdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const shots = process.env.SHOTS
@@ -98,4 +98,48 @@ test('write notes, reload, and handle outside changes', async ({ page, notesDir 
   if (shots) await page.screenshot({ path: `${shots}/phone.png` })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   expect(errors).toEqual([])
+})
+
+test('the tools show what is already applied, and take it off again', async ({ page, notesDir }) => {
+  const file = join(notesDir, 'CS', 'Notes.md')
+  await mkdir(join(notesDir, 'CS'))
+  await writeFile(file, '# Lecture 1: Trees\nHeap :: a [[tree]] kept in order\nplain\n```\n! code\n```\n')
+  await page.goto('/')
+  const note = page.getByRole('textbox', { name: 'Note', exact: true })
+  const tools = page.getByRole('toolbar')
+  const tool = (name: string) => tools.getByRole('button', { name, exact: true })
+  const applied = tools.locator('[aria-pressed="true"]')
+  const text = () => readFile(file, 'utf8')
+
+  await note.getByText('Lecture 1').click()
+  await expect(applied).toHaveText(['Heading'])
+  await note.getByText('kept in order').click()
+  await page.keyboard.press('End')
+  await expect(applied).toHaveText([/Definition/])
+
+  // Pressing it again undoes it, and once more puts it back.
+  await tool('Definition').click()
+  await expect(applied).toHaveCount(0)
+  await expect.poll(text).toContain('\nHeap a [[tree]] kept in order\n')
+  await tool('Definition').click()
+  await expect.poll(text).toContain('\nHeap :: a [[tree]] kept in order\n')
+
+  await note.locator('.hl-link').click()
+  await expect(applied).toHaveText([/Definition/, 'Link concept'])
+  await tool('Link concept').click()
+  await expect(applied).toHaveText([/Definition/])
+  await expect.poll(text).toContain('Heap :: a tree kept in order')
+
+  await note.getByText('plain').click()
+  await expect(applied).toHaveCount(0)
+  await page.keyboard.press('End')
+  for (const name of ['Heading', 'Key point', 'Question', 'Unfinished']) {
+    await tool(name).click()
+    await expect(tool(name)).toHaveAttribute('aria-pressed', 'true')
+    await tool(name).click()
+    await expect(applied).toHaveCount(0)
+  }
+  await expect.poll(text).toContain('\nplain\n')
+  await note.getByText('! code').click()
+  await expect(applied).toHaveCount(0)
 })
