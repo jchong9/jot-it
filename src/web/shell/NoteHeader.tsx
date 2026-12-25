@@ -17,8 +17,8 @@ export function NoteHeader({ notebook, nav, requests }: Props) {
   const searching = screen === 'search'
   /** On a phone, the title is also how you change lectures. */
   const switcher = !!open?.note && !wholeCourse && moves === null && !!course
-  /** A search covers more than this note, so only trouble with it matters there. */
-  const statusShown = !!open?.note && (!searching || (saveState !== 'saved' && saveState !== 'saving'))
+  /** The wider screens aren't a note, so there only trouble saving one matters. */
+  const statusShown = !!open?.note && (!wholeCourse || (saveState !== 'saved' && saveState !== 'saving'))
   return (
     <header className={wholeCourse ? 'whole' : ''}>
       <button className="list-toggle" aria-expanded={listShown} aria-label="Menu" onClick={() => setListShown(!listShown)}>

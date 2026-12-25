@@ -238,6 +238,7 @@ test('study screens lead back to the note, and what can be pressed looks it', as
   await button('MATH 135').click()
   await expect(button('MATH 135')).toHaveAttribute('aria-expanded', 'true')
   await expect(page.getByRole('heading', { name: 'Gaps', exact: true })).toBeVisible()
+  await expect(page.locator('header .status')).toHaveCount(0) // there is no note here to be saved
   await expect(back).toHaveCount(0)
   await page.getByRole('navigation').getByRole('button', { name: /^Map/ }).click()
   await expect(back).toHaveCount(0)
