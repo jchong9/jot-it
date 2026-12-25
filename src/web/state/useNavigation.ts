@@ -5,6 +5,8 @@ import type { PlacedConcept } from '../../core/parse/concepts.ts'
 import type { Place } from '../../core/parse/text.ts'
 import { appendLecture } from '../editor/commands.ts'
 import { cursorShown, goToCursor, goToLine, topLine } from '../editor/navigation.ts'
+import type { Open } from './lastPlace.ts'
+import { readScroll, showLineRead, topLineRead } from './readingPlace.ts'
 import type { Notebook } from './useNotebook.ts'
 
 /** The screens for studying a course, in the sidebar's order. Each one is drawn by StudyScreens. */
@@ -14,12 +16,16 @@ export type StudyScreen = keyof typeof STUDY_SCREENS
 export type Wide = StudyScreen | 'search'
 export type Screen = 'write' | 'read' | Wide
 export const TITLES: Partial<Record<Screen, string>> = { ...STUDY_SCREENS, search: 'Search' }
+const isWide = (screen: Screen): screen is Wide => screen !== 'write' && screen !== 'read'
 export const isStudyScreen = (screen: Screen): screen is StudyScreen => Object.hasOwn(STUDY_SCREENS, screen)
 
 /** Where a wider screen was opened from, to go back to. */
-interface Origin { course: string; note: string | null; screen: Screen; name: string; line?: number; scroll: number | null; cameFrom: Wide | null }
+interface Origin { at: Open; screen: Screen; name: string; line?: number; scroll: number | null; cameFrom: Wide | null }
 
-interface Arrival { write?: boolean; center?: boolean; flash?: boolean }
+/** How to arrive at a line: ready to write, centered, briefly lit, or without moving the cursor. */
+interface Arrival { write?: boolean; center?: boolean; flash?: boolean; look?: boolean }
+/** Without a line, back to the cursor. */
+interface Jump extends Arrival { line?: number; /** The line to mark in the sidebar, if not that one. */ mark?: number }
 
 function today() {
   const d = new Date()
@@ -29,17 +35,17 @@ function today() {
 export type Navigation = ReturnType<typeof useNavigation>
 
 /** Which screen is showing, and getting to a place in the notes and back. */
-export function useNavigation({ view, courses, open, lectures, line, setLine, openNote, refresh }: Notebook) {
+export function useNavigation({ view, courses, open, lectures, line, setLine, openNote, openFirst, refresh }: Notebook) {
   const [screen, setScreen] = useState<Screen>('write')
   const reading = screen === 'read'
-  const wholeCourse = screen !== 'write' && screen !== 'read'
+  const wholeCourse = isWide(screen)
   /** The whole-course screen that a place was opened from. */
   const [cameFrom, setCameFrom] = useState<Wide | null>(null)
   const [searchedFrom, setSearchedFrom] = useState<Origin | null>(null)
-  /** The note you left for the study screens. */
+  /** The note you left for this course's study screens, if you were in one. */
   const [studiedFrom, setStudiedFrom] = useState<Origin | null>(null)
-  /** Where to go once the screen is showing; without a line, back to the cursor. */
-  const [jump, setJump] = useState<{ line?: number; /** The line to mark in the sidebar, if not that one. */ mark?: number; write?: boolean; center?: boolean; flash?: boolean; look?: boolean } | null>(null)
+  /** Where to go once the screen is showing. */
+  const [jump, setJump] = useState<Jump | null>(null)
   /** How many moves can be undone, or null when not arranging. */
   const [moves, setMoves] = useState<number | null>(null)
   const [listShown, setListShown] = useState(false)
@@ -48,11 +54,18 @@ export function useNavigation({ view, courses, open, lectures, line, setLine, op
   const pageScroll = useRef<number | null>(null)
   const current = lectures.findLast((l) => l.line <= line)
 
-  const jumpTo = (line: number) => {
+  /** Changes the screen, leaving nothing of the last one behind. */
+  function show(to: Screen, from: Wide | null = null) {
+    setScreen(to)
     setMoves(null)
-    setCameFrom(null)
-    if (wholeCourse) setScreen('write')
-    setJump({ line })
+    setCameFrom(from)
+    setListShown(false)
+  }
+
+  /** Does something in a note, opening it first if need be. A note that can't be opened says so itself. */
+  function openThen({ course, note }: Open, then: () => void) {
+    if (course === open?.course && note === open.note) return then()
+    void openNote({ course, note }).then(() => { then(); return refresh() }).catch(() => {})
   }
 
   // Runs once the right screen is showing.
@@ -69,43 +82,45 @@ export function useNavigation({ view, courses, open, lectures, line, setLine, op
     let frame = 0
     const giveUp = Date.now() + 3000
     const find = () => {
-      const places = [...document.querySelectorAll<HTMLElement>('.reading [id^="line-"]')]
-      if (places.length) {
-        const place = places.findLast((p) => Number(p.id.slice(5)) <= target) ?? places[0]!
-        place.scrollIntoView({ block: jump.center ? 'center' : 'start' })
-        if (jump.flash) place.animate([{ backgroundColor: 'var(--flash)' }, { backgroundColor: 'var(--flash)', offset: 0.5 }, { backgroundColor: 'transparent' }], 1800)
-      }
-      if (places.length) readFrom.current = document.querySelector('.reading')!.scrollTop
+      if (showLineRead(target, jump)) readFrom.current = readScroll()!
       else if (Date.now() < giveUp) frame = requestAnimationFrame(find)
     }
-    frame = requestAnimationFrame(find)
+    find() // at once if it can, so the top of the page never flashes by
     return () => cancelAnimationFrame(frame)
   }, [jump])
 
-  /** Opens a place in any of the course's notes. */
-  const goTo = (place: Place, to: Screen, options?: Arrival, course = open?.course) => {
-    if (!course) return
-    const arrive = () => {
-      setMoves(null)
-      setScreen(to)
-      setJump({ line: place.line, ...options })
-    }
-    if (place.note === open?.note && course === open.course) return arrive()
-    void openNote({ course, note: place.note }).then(() => { arrive(); return refresh() }).catch(() => {})
+  /** Opens a note from a list, at a line or where you last were in it. */
+  function goToNote(at: Open, line?: number) {
+    setListShown(false)
+    openThen(at, () => {
+      show(wholeCourse ? 'write' : screen)
+      if (line !== undefined) setJump({ line })
+    })
   }
+
+  /** Opens another course on the same screen. The list stays, to choose from it. */
+  async function openCourse(course: string) {
+    setCameFrom(null)
+    if (screen === 'search') setScreen('write')
+    await openFirst(courses!, course)
+    setStudiedFrom(null)
+    await refresh()
+  }
+
+  const goTo = (place: Place, to: Screen, from: Wide | null, arrival?: Arrival, course = open!.course) =>
+    openThen({ course, note: place.note }, () => {
+      show(to, from)
+      setJump({ line: place.line, ...arrival })
+    })
 
   /** Opens a place from a wider screen, with a way back to the same spot. */
-  const openFrom = (from: Wide, place: Place, course?: string) => {
+  function openFrom(from: Wide, place: Place, course?: string) {
     pageScroll.current = document.querySelector('.page')?.scrollTop ?? null
-    setCameFrom(from)
-    goTo(place, from === 'gaps' ? 'write' : 'read', from === 'gaps' ? { write: true, center: true } : { center: from !== 'overview', flash: true }, course)
+    if (from === 'gaps') goTo(place, 'write', from, { write: true, center: true }, course)
+    else goTo(place, 'read', from, { center: from !== 'overview', flash: true }, course)
   }
 
-  function goBack() {
-    setScreen(cameFrom!)
-    setMoves(null)
-    setCameFrom(null)
-  }
+  const goBack = () => show(cameFrom!)
 
   useLayoutEffect(() => {
     if (!wholeCourse || pageScroll.current === null) return
@@ -123,23 +138,14 @@ export function useNavigation({ view, courses, open, lectures, line, setLine, op
     if (current?.line !== past?.line) setLine(next)
   }
 
-  /** The first line on screen while reading. */
-  function topLineRead() {
-    const page = document.querySelector('.reading')
-    const top = page?.getBoundingClientRect().top ?? 0
-    const first = [...page?.querySelectorAll('[id^="line-"]') ?? []].find((p) => p.getBoundingClientRect().bottom > top)
-    return first ? Number(first.id.slice(5)) : undefined
-  }
-
   function switchTo(to: 'write' | 'read') {
     if (screen === to) return
     if (to === 'read') {
       const v = screen === 'write' ? view.current : null
       setJump(v ? { line: topLine(v), mark: cursorShown(v) ? line : undefined } : {})
-    }
-    else {
-      const page = document.querySelector('.reading')
-      setJump({ line: page && Math.abs(page.scrollTop - readFrom.current) > 40 ? topLineRead() : undefined })
+    } else {
+      const moved = reading && Math.abs(readScroll()! - readFrom.current) > 40
+      setJump({ line: moved ? topLineRead() : undefined })
     }
     setScreen(to)
   }
@@ -147,20 +153,27 @@ export function useNavigation({ view, courses, open, lectures, line, setLine, op
   function visit(concept: PlacedConcept) {
     const note = concept.note ?? open?.note
     if (!note) return
-    if (wholeCourse) openFrom(screen, { note, line: concept.line })
-    else goTo({ note, line: concept.line }, screen)
+    if (isWide(screen)) openFrom(screen, { note, line: concept.line })
+    else goTo({ note, line: concept.line }, screen, cameFrom)
   }
 
-  const goWide = (to: Wide) => { if (!wholeCourse) setStudiedFrom(here()); setScreen(to); setMoves(null); setCameFrom(null); setListShown(false) }
+  /** What to call the place that is open. */
+  const placeName = current?.title || open?.note || open?.course
 
   /** This screen and the place on it. */
   function here(): Origin | null {
+    const v = view.current
     return open && {
-      ...open, screen, cameFrom,
-      name: isStudyScreen(screen) ? screen : current?.title || open.note || open.course,
-      line: reading ? topLineRead() : screen === 'write' && open.note && view.current && !cursorShown(view.current) ? topLine(view.current) : undefined,
+      at: open, screen, cameFrom,
+      name: isStudyScreen(screen) ? screen : placeName!,
+      line: reading ? topLineRead() : screen === 'write' && open.note && v && !cursorShown(v) ? topLine(v) : undefined,
       scroll: document.querySelector('.page')?.scrollTop ?? null,
     }
+  }
+
+  function goWide(to: Wide) {
+    if (!wholeCourse) setStudiedFrom(here())
+    show(to)
   }
 
   function search() {
@@ -168,23 +181,20 @@ export function useNavigation({ view, courses, open, lectures, line, setLine, op
     goWide('search')
   }
 
-  /** Null if it was deleted or renamed since, or if the study screens now show another course. */
-  const wanted = screen === 'search' ? searchedFrom : studiedFrom?.course === open?.course ? studiedFrom : null
-  const origin = courses?.some((c) => c.name === wanted?.course && (wanted.note === null || c.notes.some((n) => n.name === wanted.note))) ? wanted : null
+  const from = screen === 'search' ? searchedFrom : studiedFrom?.at.course === open?.course ? studiedFrom : null
+  /** Null if it was deleted or renamed since. */
+  const origin = courses?.some((c) => c.name === from?.at.course && (from.at.note === null || c.notes.some((n) => n.name === from.at.note))) ? from : null
+  /** What a wider screen leads back to. A search always can; a study screen only if you came from a note. */
+  const leadsTo = wholeCourse ? origin?.name ?? (screen === 'search' ? placeName : undefined) : undefined
 
   /** From a wider screen back to where it was opened, even if another note was opened from it since. */
   function leaveWide() {
     if (!origin) return switchTo('write')
-    const { course, note, line } = origin
-    const arrive = () => {
+    openThen(origin.at, () => {
       pageScroll.current = origin.scroll
-      setMoves(null)
-      setCameFrom(origin.cameFrom)
-      setScreen(origin.screen)
-      setJump({ line, look: true })
-    }
-    if (course === open?.course && note === open.note) return arrive()
-    void openNote({ course, note }).then(() => { arrive(); return refresh() }).catch(() => {})
+      show(origin.screen, origin.cameFrom)
+      if (!isWide(origin.screen)) setJump({ line: origin.line, look: true })
+    })
   }
 
   /** Adds a lecture to the end of the open note, ready to be named. */
@@ -193,10 +203,14 @@ export function useNavigation({ view, courses, open, lectures, line, setLine, op
     const elsewhere = courses?.find((c) => c.name === open.course)?.notes.filter((n) => n.name !== open.note) ?? []
     const numbers = [...lectures, ...elsewhere.flatMap((n) => n.lectures)].map((l) => l.number)
     // The editor has to be showing already, or a phone won't open its keyboard.
-    flushSync(() => { setScreen('write'); setMoves(null); setCameFrom(null); setListShown(false) })
+    flushSync(() => show('write'))
     appendLecture(view.current, newLectureHeading(numbers, today()))
   }
-  const arrange = () => { setScreen('write'); setMoves(0) }
+
+  function arrange() {
+    show('write')
+    setMoves(0)
+  }
 
   /** A note has just been put in the editor. */
   function arrived(at: number) {
@@ -205,7 +219,7 @@ export function useNavigation({ view, courses, open, lectures, line, setLine, op
   }
 
   return {
-    screen, setScreen, reading, wholeCourse, cameFrom, setCameFrom, moves, setMoves, listShown, setListShown, current,
-    newLecture, arrange, jumpTo, goTo, openFrom, goBack, goWide, search, leaveWide, wideFrom: origin?.name ?? (current?.title || open?.note || open?.course), switchTo, followReading, visit, arrived,
+    screen, reading, wholeCourse, current, cameFrom, leadsTo, moves, setMoves, listShown, setListShown,
+    openCourse, goToNote, openFrom, goBack, goWide, search, leaveWide, switchTo, visit, newLecture, arrange, followReading, arrived,
   }
 }

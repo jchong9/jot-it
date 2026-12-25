@@ -16,8 +16,8 @@ interface Props {
 
 /** Courses, their study screens, and the notes and lectures in the open one. */
 export function Sidebar({ notebook, nav, requests, gapCount, onSettings }: Props) {
-  const { courses, open, openFirst, refresh } = notebook
-  const { screen, setScreen, setCameFrom, listShown, setListShown, goWide, search } = nav
+  const { courses, open } = notebook
+  const { screen, listShown, setListShown, openCourse, goWide, search } = nav
   /** The open course, when its list has been put away. */
   const [folded, setFolded] = useState<string | null>(null)
   const shown = open && folded !== open.course ? open.course : null
@@ -29,10 +29,8 @@ export function Sidebar({ notebook, nav, requests, gapCount, onSettings }: Props
 
   function choose(course: string) {
     beforeSliding()
-    if (course === open?.course) return setFolded(folded === course ? null : course)
-    setCameFrom(null)
-    if (screen === 'search') setScreen('write')
-    void openFirst(courses!, course).then(() => { setFolded(null); return refresh() }).catch(() => {})
+    if (course === open?.course) setFolded(folded === course ? null : course)
+    else void openCourse(course).then(() => setFolded(null)).catch(() => {}) // a note that can't be left says so itself
   }
 
   return (

@@ -231,10 +231,21 @@ test('study screens lead back to the note, and what can be pressed looks it', as
   await expect(button('Read')).toHaveAttribute('aria-pressed', 'true') // as it was left
   await expect(page.locator('.reading').getByText('Lecture 4: Heaps')).toBeInViewport()
 
-  // Another course has its own note to go back to.
+  // Not in another course, where you haven't been in a note, nor on returning from it.
+  const back = page.getByRole('button', { name: /^Back to/ })
   await page.getByRole('navigation').getByRole('button', { name: /^Gaps/ }).click()
+  await expect(back).toBeVisible()
   await button('MATH 135').click()
-  await button('Back to Logic').click()
+  await expect(button('MATH 135')).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByRole('heading', { name: 'Gaps', exact: true })).toBeVisible()
+  await expect(back).toHaveCount(0)
+  await page.getByRole('navigation').getByRole('button', { name: /^Map/ }).click()
+  await expect(back).toHaveCount(0)
+  await button('CS 240').click()
+  await expect(button('CS 240')).toHaveAttribute('aria-expanded', 'true')
+  await expect(back).toHaveCount(0)
+  await button('MATH 135').click()
+  await button('1 Logic').click()
   await expect(page.getByRole('textbox', { name: 'Note', exact: true })).toContainText('Lecture 1: Logic')
 
   await page.getByRole('textbox', { name: 'Note', exact: true }).click()

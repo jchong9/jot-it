@@ -12,11 +12,13 @@ interface Props { notebook: Notebook; nav: Navigation; requests: Requests }
 /** What is open, whether it is saved, and switching between writing and reading. */
 export function NoteHeader({ notebook, nav, requests }: Props) {
   const { courses, open, saveState, syncStatus } = notebook
-  const { screen, reading, wholeCourse, listShown, setListShown, moves, switchTo, current, arrange, leaveWide, wideFrom } = nav
+  const { screen, reading, wholeCourse, listShown, setListShown, moves, switchTo, current, arrange, leaveWide, leadsTo } = nav
   const course = courses?.find((c) => c.name === open?.course)
   const searching = screen === 'search'
   /** On a phone, the title is also how you change lectures. */
   const switcher = !!open?.note && !wholeCourse && moves === null && !!course
+  /** A search covers more than this note, so only trouble with it matters there. */
+  const statusShown = !!open?.note && (!searching || (saveState !== 'saved' && saveState !== 'saving'))
   return (
     <header className={wholeCourse ? 'whole' : ''}>
       <button className="list-toggle" aria-expanded={listShown} aria-label="Menu" onClick={() => setListShown(!listShown)}>
@@ -30,14 +32,12 @@ export function NoteHeader({ notebook, nav, requests }: Props) {
           <NoteList notebook={notebook} nav={nav} course={course} />
         </Menu>
       )}
-      {(searching || (wholeCourse && open?.note)) && (
-        <button className="back" aria-label={`Back to ${wideFrom}`} onClick={leaveWide}>{searching ? 'Back to ' : <span className="back-to">Back to </span>}{wideFrom}</button>
-      )}
+      {leadsTo && <button className="back" onClick={leaveWide}><span className={searching ? '' : 'back-to'}>Back to </span>{leadsTo}</button>}
       <h1 className={searching ? 'visually-hidden' : switcher ? 'switched' : ''}>
         {open?.note && !searching && <span className="in-course">{open.course}</span>}
         {((open?.note || searching) && TITLES[screen]) || (open ? (open.note ?? open.course) : '')}
       </h1>
-      {open?.note && !(searching && ['saved', 'saving'].includes(saveState)) && <span className={`status ${saveState}`} role="status">{saveState === 'saved' ? SYNC_TEXT[syncStatus.state] : SAVE_TEXT[saveState]}</span>}
+      {statusShown && <span className={`status ${saveState}`} role="status">{saveState === 'saved' ? SYNC_TEXT[syncStatus.state] : SAVE_TEXT[saveState]}</span>}
       {open?.note && !wholeCourse && moves === null && (
         <div className="modes" role="group" aria-label="This note">
           <button aria-pressed={screen === 'write'} onClick={() => switchTo('write')}>Write</button>
