@@ -16,9 +16,10 @@ import { SearchView } from './screens/SearchView.tsx'
 import { StudyScreens } from './screens/StudyScreens.tsx'
 import { FirstCourse } from './shell/FirstCourse.tsx'
 import { NoteHeader } from './shell/NoteHeader.tsx'
-import { Notices, UndoBar } from './shell/Notices.tsx'
+import { Notices } from './shell/Notices.tsx'
 import { Sidebar } from './shell/Sidebar.tsx'
 import { SYNC_TEXT } from './shell/statusText.ts'
+import { Toasts } from './shell/Toasts.tsx'
 import { WriteTools } from './shell/WriteTools.tsx'
 import { useCourseData, useLibrary } from './state/useCourseData.ts'
 import { useNavigation } from './state/useNavigation.ts'
@@ -70,9 +71,8 @@ export function App() {
   if (courses?.length === 0) {
     return (
       <>
-        {problem && <p className="problem bar" role="alert">{problem}</p>}
-        <UndoBar requests={requests} />
         <FirstCourse onCreate={requests.createCourse} onSync={() => setPanel('sync')} />
+        <Toasts requests={requests}>{problem && <p className="toast" role="alert">{problem}</p>}</Toasts>
         {syncDialog}
       </>
     )
@@ -85,7 +85,7 @@ export function App() {
 
       <main>
         <NoteHeader notebook={notebook} nav={nav} requests={requests} />
-        <Notices notebook={notebook} requests={requests} onSync={() => setPanel('sync')} />
+        <Notices notebook={notebook} onSync={() => setPanel('sync')} />
         {cameFrom && open?.note && screen !== 'search' && moves === null && <button className="back" onClick={goBack}>Back to {cameFrom}</button>}
         {/* Always on the page, so the editor keeps its cursor and undo history. */}
         <div className="writing" hidden={!open?.note || screen !== 'write' || moves !== null}>
@@ -126,6 +126,7 @@ export function App() {
           </div>
         )}
       </main>
+      <Toasts requests={requests} />
 
       {panel === 'settings' && (
         <SettingsDialog

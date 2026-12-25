@@ -5,7 +5,7 @@
 
 /* Fingers need bigger targets than a mouse, on tablets as well as phones. The only list of them. */
 @media (hover: none), (max-width: 760px) {
-  .sidebar button, .list-toggle, .switcher .notes button, .menu summary, .menu > div button, .modes button, .back, .bar button,
+  .sidebar button, .list-toggle, .switcher .notes button, .menu summary, .menu > div button, .modes button, .back, .bar button, .toast button,
   .tools button, .cm-editor .cm-panel.cm-search :is(button, label), .concept-card button,
   .primary, .check, .choices button, .show-rest, .instead, .settings .change, .dialog-actions button, .table-tools button, .arrange-tools button,
   .search input, .result, .gaps li > button, .gaps form button, .overview .print, .overview .see-gaps,
@@ -52,6 +52,9 @@
   /* Left for screen readers. Of the statuses, only problems are worth the room. */
   .status.saved, .status.saving, .back-to, .app header h1.switched { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .bar { margin-inline: 18px; }
+  /* Above the tools, and the keyboard when it is up. */
+  .toasts { top: calc(var(--view-top, 0px) + var(--view-height, 100dvh) - 68px - env(safe-area-inset-bottom)); bottom: auto; translate: -50% -100%; }
+  .first + .toasts { top: calc(var(--view-top, 0px) + var(--view-height, 100dvh) - 12px - env(safe-area-inset-bottom)); }
 
   /* Tools sit within thumb reach, just above the keyboard. */
   .tools { order: 1; justify-content: space-between; gap: 0; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); background: var(--desk); }

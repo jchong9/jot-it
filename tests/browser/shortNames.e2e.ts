@@ -64,6 +64,24 @@ test('notes open where you left them, and a deletion can be undone', async ({ pa
   await expect(button(/^A$/)).toHaveAttribute('aria-expanded', 'true')
   await expect(heading('Alpha two')).toBeInViewport()
   await expect(page.getByText('Deleted “A”.')).toHaveCount(0)
+
+  // Deleting everything leads to the start, and the message floats over it instead of pushing it down.
+  for (const course of ['A', 'B']) {
+    await page.getByLabel('Manage').click()
+    await button('Delete course').click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete course' }).click()
+    await expect(page.getByText(`Deleted “${course}”.`)).toBeInViewport({ ratio: 1 })
+  }
+  const start = page.locator('.first')
+  const place = await start.boundingBox()
+  expect(place!.y).toBe(0)
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0)
+  await page.setViewportSize({ width: 320, height: 568 })
+  await expect(button('Dismiss')).toBeInViewport({ ratio: 1 })
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await button('Dismiss').click()
+  await expect(page.getByText('Deleted “B”.')).toHaveCount(0)
+  expect(await start.boundingBox()).toEqual(place)
 })
 
 test('a concept can have other names', async ({ page, notesDir }) => {

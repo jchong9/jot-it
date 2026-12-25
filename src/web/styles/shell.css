@@ -64,7 +64,6 @@ main { isolation: isolate; display: flex; flex-direction: column; min-width: 0; 
 
 .problem { color: var(--red); }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 24px 6px 40px; padding: 10px 12px; background: var(--red-wash); border-radius: 4px; }
-.notice.bar { background: var(--desk); }
 .bar p { flex-basis: 100%; }
 .bar button { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
@@ -92,5 +91,18 @@ header .back { flex: 0 1 auto; min-width: 0; margin: 0 auto 0 -10px; overflow: h
 .first h1 { font-size: 2.5rem; line-height: 1.1; font-weight: 750; letter-spacing: -0.02em; }
 .first label { width: 100%; }
 
+/* Over the page, so nothing moves to make room. */
+.toasts { position: fixed; z-index: 9; bottom: calc(24px + env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px; width: max-content; max-width: min(480px, calc(100vw - 24px)); }
+.toast { display: flex; align-items: center; max-width: 100%; padding: 6px 6px 6px 16px; border-radius: 6px; background: var(--ink); color: var(--paper); }
+.toast p { flex: 1; min-width: 0; margin-right: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+p.toast { display: block; padding: 10px 16px; }
+.toast button { flex: none; color: inherit; font-weight: 700; }
+.toast button:hover { background: light-dark(#303a5e, #c6cee3); }
+.toast button:focus-visible { outline-color: currentColor; }
+.toast .icon { display: grid; place-items: center; }
+@media (prefers-reduced-motion: no-preference) { .toast { animation: rise 0.18s ease-out; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
 .update { position: fixed; z-index: 20; left: 50%; bottom: calc(72px + env(safe-area-inset-bottom)); translate: -50% 0; background: var(--ink); color: var(--paper); padding: 12px 18px; font-weight: 600; white-space: nowrap; }
+:root:has(.toast) .update { bottom: calc(136px + env(safe-area-inset-bottom)); }
 .update:hover { background: light-dark(#303a5e, #c6cee3); }

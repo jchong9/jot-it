@@ -2,7 +2,7 @@
 
 @media print {
   :root, :root[data-look] { color-scheme: light; }
-  .sidebar, .app header, .bar, .back, .choices, .show-rest, .print, .actions, .see-gaps, .backdrop, .update, .bare-lecture { display: none !important; }
+  .sidebar, .app header, .bar, .toasts, .back, .choices, .show-rest, .print, .actions, .see-gaps, .backdrop, .update, .bare-lecture { display: none !important; }
   .app, .app main { display: block; position: static; height: auto; padding: 0; }
   .page, .reading { overflow: visible; padding: 0; font-size: 11pt; }
   .overview > * { max-width: none !important; }
